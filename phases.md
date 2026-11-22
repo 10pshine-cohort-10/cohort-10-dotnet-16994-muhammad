@@ -32,7 +32,7 @@ The solution gitignore covers build output, dependencies, logs, and the whole `.
 | 1 | Foundation | 01-01 to 01-05 | Solution and client scaffold build, SQL Server is defined, no feature code |
 | 2 | Data model | 02-01 to 02-02 | Migration creates users, roles, categories, and tasks |
 | 3 | API host | 03-01 to 03-03 | A failed request returns a safe message and the exception is logged |
-| 4 | Accounts | 04-01 to 04-08 | Signup creates only a User, login opens the shell, profile checked in a browser |
+| 4 | Accounts | 04-01 to 04-08 | Signup creates only a User, the shell task opens the shell after login, profile checked in a browser |
 | 5 | Tasks | 05-01 to 05-10 | Assignee-only vs admin-all holds, and dashboard, detail, and the form are checked in a browser |
 | 6 | List, files, live updates | 06-01 to 06-05 | Filtered export and rejected import match the brief, and live updates reach only the assignee and admins |
 | 7 | Submission quality | 07-01 to 07-02 | C# and JavaScript are configured for SonarQube, and the README can start the system |
@@ -239,7 +239,7 @@ Depends on: Phase 3.
 
 Deliverables: register, login, profile API, logo, login screen, signup screen, shell, profile screen.
 
-Done when: signup creates only a User, login opens the shell, and the profile has been checked in a browser.
+Done when: signup creates only a User, the shell task sends a successful login into the shell, and the profile has been checked in a browser.
 
 API tasks come before the screens that use them. Each screen also needs its own approved design. Every screen task requires an approved mockup, a browser pass at desktop, tablet, and mobile, and no known major defect.
 
@@ -324,7 +324,7 @@ Acceptance criteria:
 
 - The approved login mockup is what was built.
 - The token is kept in session storage.
-- Success opens the shell, not a dashboard that does not exist yet.
+- Success stores the token. This task does not open the shell.
 - Later screens reuse this client.
 - Desktop, tablet, and mobile have been checked in a browser, including a failed login.
 
@@ -348,7 +348,7 @@ Commit: `feat(client): add the signup screen`
 
 ### PHASE-04-TASK-07 — Application shell
 
-Description: Add the signed-in frame. It only links to pages that already exist.
+Description: Add the signed-in frame and send a successful login into it. It only links to pages that already exist.
 
 Scope: application shell.
 
@@ -357,6 +357,7 @@ Dependencies: PHASE-04-TASK-04, PHASE-04-TASK-05.
 Acceptance criteria:
 
 - The approved shell mockup is what was built.
+- A successful login opens this shell.
 - The shell shows Profile.
 - It does not link to Dashboard, Tasks, or New task.
 - Desktop, tablet, and mobile have been checked in a browser.
@@ -712,7 +713,8 @@ Commit: `docs(readme): explain how to run the system`
 | --- | --- |
 | Registration, full name, unique email, password rules, role User | PHASE-04-TASK-01, PHASE-04-TASK-06 |
 | Login, 60-minute JWT, missing or expired token rejected | PHASE-04-TASK-02, PHASE-04-TASK-05 |
-| Login opens the shell; dashboard becomes home once it exists | PHASE-04-TASK-05, PHASE-05-TASK-08 |
+| Login stores the token | PHASE-04-TASK-05 |
+| Login opens the shell once the shell exists; dashboard becomes home once it exists | PHASE-04-TASK-07, PHASE-05-TASK-08 |
 | Admin and User roles, seeded local admin | PHASE-02-TASK-02, PHASE-04-TASK-01 |
 | Admin account list | PHASE-04-TASK-03 |
 | Profile and logout | PHASE-04-TASK-03, PHASE-04-TASK-08 |

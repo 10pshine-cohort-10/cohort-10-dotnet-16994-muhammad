@@ -180,7 +180,7 @@ The product name is Anjaam (انجام). It means outcome or completion. The lin
 
 Two roles: Admin and User. "Super user" in the dashboard means Admin. There is no third role.
 
-Signup creates a User. It cannot create an Admin. One Admin account is seeded for local development, and its password stays in development settings. After signup the person signs in. A successful login opens the application shell. Once the dashboard exists, it is the home inside that shell. Signup itself never opens a session.
+Signup creates a User. It cannot create an Admin. One Admin account is seeded for local development, and its password stays in development settings. After signup the person signs in. Login stores the session. Once the application shell exists, a successful login opens that shell. Once the dashboard exists, it is the home inside that shell. Signup itself never opens a session.
 
 ### Visibility
 
@@ -204,7 +204,7 @@ Title, category, and assignee are required. Description and due date are optiona
 
 ### Status
 
-Pending, In progress, and Completed. A new task starts as Pending. Create and update may set any of the three. Nothing moves a task between them automatically.
+Pending, In progress, and Completed. When a create request omits the status, the task starts as Pending. A create or update request may set any of the three. Nothing moves a task between them automatically.
 
 ### Priority
 
@@ -224,7 +224,7 @@ The profile screen shows the signed-in user's name, email, and role. It does not
 
 CSV, one row per task. Columns: title, description, status, priority, category, due date, and assignee email. Export uses the caller's visibility and the active list filters, and it is not limited to the current page.
 
-Import checks every row before it writes. If any row is invalid, it writes nothing and returns the row errors. An empty file is invalid. A known status, priority, and category are required. The assignee email must belong to an existing account. A user may import only rows assigned to their own email. An admin may import rows for any account. Import always creates tasks. It does not update or match existing ones.
+Import checks every row before it writes. If any row is invalid, it writes nothing and returns the row errors. An empty file is invalid. A known status, priority, and category are required. Import does not use the Pending default. Every row must name a status. The assignee email must belong to an existing account. A user may import only rows assigned to their own email. An admin may import rows for any account. Import always creates tasks. It does not update or match existing ones.
 
 ### Filters
 
