@@ -123,7 +123,7 @@ Acceptance criteria:
 - Compose defines SQL Server.
 - The README can build the solution, start the client, and start SQL.
 - Gitignore covers build output, dependencies, logs, and `.cursor/` without naming the files inside `.cursor/`.
-- The database password lives in development settings.
+- The database password lives in local development settings: untracked `.env` for Compose and User Secrets or environment variables for the API. Real passwords are not committed.
 
 Commit: `chore(dev): add SQL Server and the solution gitignore`
 
@@ -186,7 +186,7 @@ Done when: a failed request returns a safe message and the real exception is log
 
 ### PHASE-03-TASK-01 — Boot the host
 
-Description: Start the API with Swagger, health checks, and CORS for the Vite origin. Without CORS, the first login screen cannot call the API.
+Description: Start the API with Swagger, health checks, and CORS for the Vite origin. Without CORS, the first login screen cannot call the API. Swagger and health are host tooling for local development and readiness. They are approved extras, not portal product screens.
 
 Scope: Api `Program`, Swagger, CORS, health.
 
@@ -197,6 +197,7 @@ Acceptance criteria:
 - Live health returns healthy without SQL.
 - Ready health checks the database.
 - CORS allows the Vite dev origin.
+- Swagger is available in Development only.
 
 Commit: `chore(api): boot the API host`
 
@@ -395,7 +396,7 @@ The access policy is created with the first task operation and reused after that
 
 ### PHASE-05-TASK-01 — Create a task
 
-Description: Create a task and the shared access policy. A new task starts Pending. Omitted priority is Medium.
+Description: Create a task and the shared access policy. When status is omitted, the task starts Pending. Omitted priority is Medium.
 
 Scope: Application access policy, create endpoint, tests.
 
@@ -404,7 +405,7 @@ Dependencies: PHASE-04-TASK-03.
 Acceptance criteria:
 
 - Title, category, and assignee are required. Description and due date are optional.
-- Status starts at Pending. Omitted priority is Medium.
+- When a create request omits status, the task starts as Pending. A create request may set any of the three statuses. Omitted priority is Medium.
 - A user can assign only themselves. An admin can assign any account, including themselves.
 - Creation is logged.
 - Later task operations call this same access policy.
@@ -534,7 +535,7 @@ Commit: `feat(client): add the dashboard`
 
 ### PHASE-05-TASK-09 — Task detail screen
 
-Description: Show one task. Delete lives on this screen.
+Description: Show one task. Delete and edit live on this screen. Edit opens the task form for that task.
 
 Scope: task detail page.
 
@@ -545,6 +546,7 @@ Acceptance criteria:
 - The approved detail mockup is what was built.
 - The task is loaded by id.
 - Delete is on this screen.
+- An edit control opens the task form for this task.
 - Desktop, tablet, and mobile have been checked in a browser.
 
 Commit: `feat(client): add the task detail screen`
@@ -688,7 +690,7 @@ Dependencies: Phase 6.
 Acceptance criteria:
 
 - Both C# and JavaScript are configured.
-- A live scan is reported separately if no server is available. The commit does not claim a scan ran when it did not.
+- A missing server does not block this configuration commit. The commit does not claim a scan ran when it did not.
 
 Commit: `chore(quality): configure SonarQube for C# and JavaScript`
 
@@ -745,7 +747,7 @@ PHASE-04-TASK-04 can start as soon as the client scaffold exists. It still has t
 
 ## Completion criteria
 
-The project is complete when every task's acceptance criteria are met, the coverage list has no missing brief requirement, and the README runbook has been followed once.
+The project is complete when every task's acceptance criteria are met, the coverage list has no missing brief requirement, the README runbook has been followed once, and SonarQube analysis for C# and JavaScript has either produced a report or been recorded as blocked with the reason a server was unavailable.
 
 ## Open questions
 
@@ -754,6 +756,6 @@ These do not block PHASE-01-TASK-01 or PHASE-01-TASK-02. Each one has to be sett
 - The seeded admin is Local Admin, `admin@taskmanagement.local`. The password stays in development settings. Change this before PHASE-02-TASK-02 if a different account is wanted.
 - The React app keeps the JWT in session storage. It is cleared on logout and when the browser session ends. Change this before PHASE-04-TASK-05 if a different store is wanted.
 - CSV column order is title, description, status, priority, category, due date, and assignee email. PHASE-06-TASK-01 owns the header spelling, and import uses those same headers.
-- SonarQube configuration does not require a running server. A scan is reported as blocked if no server exists.
+- SonarQube configuration does not require a running server. Project completion still requires a scan report or a recorded blocker if no server exists.
 
 The product name is settled. It is Anjaam.

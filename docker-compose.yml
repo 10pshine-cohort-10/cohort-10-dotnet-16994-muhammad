@@ -5,10 +5,10 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      # Local development only. Same password as Api appsettings.Development.json.
-      MSSQL_SA_PASSWORD: "Anjaam_Local_Sql_2026!"
+      # Set in a local untracked .env file. See .env.example.
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
     ports:
-      - "1433:1433"
+      - "127.0.0.1:1433:1433"
     volumes:
       - sqlserver_data:/var/opt/mssql
 

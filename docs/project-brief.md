@@ -236,4 +236,4 @@ A task change is sent only to the current assignee and to admins. Reassignment a
 
 ### Database
 
-SQL Server runs in Docker on this machine. The local password stays in development settings.
+SQL Server runs in Docker on this machine. The local password stays in development settings on the machine: an untracked `.env` for Compose and ASP.NET User Secrets (or environment variables) for the API. Real passwords are not committed.
