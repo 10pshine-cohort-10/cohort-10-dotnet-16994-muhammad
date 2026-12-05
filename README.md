@@ -6,7 +6,12 @@ Product name in the app: **Anjaam**.
 
 ## Local run
 
-The SQL Server `sa` password below is for local development only. It matches `docker-compose.yml` and `src/TaskManagement.Api/appsettings.Development.json`.
+Local SQL Server credentials (development only; not for production):
+
+- User: `sa`
+- Password: `Anjaam_Local_Sql_2026!`
+
+The same password is in `docker-compose.yml` and `src/TaskManagement.Api/appsettings.Development.json`.
 
 ### 1. Start SQL Server
 
