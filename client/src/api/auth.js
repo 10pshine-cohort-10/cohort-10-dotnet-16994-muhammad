@@ -13,3 +13,7 @@ export function register({ fullName, email, password }) {
     body: JSON.stringify({ fullName, email, password }),
   })
 }
+
+export function getCurrentProfile() {
+  return apiRequest('/api/auth/me')
+}

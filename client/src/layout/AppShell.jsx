@@ -1,8 +1,20 @@
 import { NavLink, Outlet } from 'react-router-dom'
+import { ProfileProvider } from '../auth/ProfileProvider.jsx'
+import { useProfile } from '../auth/useProfile.js'
 import BrandLockup from '../brand/BrandLockup.jsx'
 import './AppShell.css'
 
-function AppShell() {
+function ShellGreeting() {
+  const { profile, status } = useProfile()
+
+  if (status === 'ready' && profile?.displayName) {
+    return <p className="app-shell__greeting">Good morning, {profile.displayName}.</p>
+  }
+
+  return <p className="app-shell__greeting">Good morning.</p>
+}
+
+function AppShellFrame() {
   return (
     <div className="app-shell">
       <aside className="app-shell__sidebar" aria-label="Main">
@@ -35,7 +47,7 @@ function AppShell() {
 
       <div className="app-shell__main">
         <header className="app-shell__header">
-          <p className="app-shell__greeting">Good morning.</p>
+          <ShellGreeting />
         </header>
 
         <div className="app-shell__content">
@@ -43,6 +55,14 @@ function AppShell() {
         </div>
       </div>
     </div>
+  )
+}
+
+function AppShell() {
+  return (
+    <ProfileProvider>
+      <AppShellFrame />
+    </ProfileProvider>
   )
 }
 

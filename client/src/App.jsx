@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import RequireAuth from './auth/RequireAuth.jsx'
 import AppShell from './layout/AppShell.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import ProfilePlaceholderPage from './pages/ProfilePlaceholderPage.jsx'
+import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 
 function App() {
@@ -20,7 +20,7 @@ function App() {
           }
         >
           <Route index element={<Navigate to="profile" replace />} />
-          <Route path="profile" element={<ProfilePlaceholderPage />} />
+          <Route path="profile" element={<ProfilePage />} />
         </Route>
         <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<Navigate to="/login" replace />} />

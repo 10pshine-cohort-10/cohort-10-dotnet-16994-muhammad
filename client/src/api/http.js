@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './config.js'
+import { getAccessToken } from '../auth/tokenStorage.js'
 
 export class ApiError extends Error {
   constructor(status, title, detail, errors = null) {
@@ -26,11 +27,13 @@ function firstValidationMessage(errors) {
 }
 
 export async function apiRequest(path, options = {}) {
+  const token = getAccessToken()
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers: {
       Accept: 'application/json',
       ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   })
