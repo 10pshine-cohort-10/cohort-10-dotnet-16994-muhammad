@@ -54,6 +54,7 @@ Default URL: `http://localhost:5083`.
 - Readiness (checks SQL): `GET /health/ready`
 - Swagger UI (Development only): `http://localhost:5083/swagger`
 - CORS allows the Vite origin `http://localhost:5173`
+- Serilog writes request and error logs to the console. Passwords and tokens are not logged.
 
 ### 6. Start the React client
 

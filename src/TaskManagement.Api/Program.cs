@@ -2,69 +2,97 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Serilog;
+using TaskManagement.Api.Logging;
 using TaskManagement.Infrastructure;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
 using TaskManagement.Infrastructure.Persistence.Seed;
 
-var builder = WebApplication.CreateBuilder(args);
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .CreateBootstrapLogger();
 
-builder.Services.AddInfrastructure(builder.Configuration);
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddCors(options =>
+try
 {
-    options.AddPolicy("ViteDev", policy =>
-        policy.WithOrigins("http://localhost:5173")
-            .AllowAnyHeader()
-            .AllowAnyMethod());
-});
+    var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddHealthChecks()
-    .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
-    .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
+    builder.Host.UseSerilog((context, services, configuration) => configuration
+        .ReadFrom.Configuration(context.Configuration)
+        .ReadFrom.Services(services)
+        .Enrich.FromLogContext()
+        .Enrich.WithProperty("Application", "Anjaam")
+        .Enrich.WithProperty("Environment", context.HostingEnvironment.EnvironmentName)
+        .Destructure.With<SensitiveDataDestructuringPolicy>()
+        .WriteTo.Console());
 
-var app = builder.Build();
+    builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddControllers();
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
 
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    var dbContext = services.GetRequiredService<AppDbContext>();
-    await dbContext.Database.MigrateAsync();
+    builder.Services.AddCors(options =>
+    {
+        options.AddPolicy("ViteDev", policy =>
+            policy.WithOrigins("http://localhost:5173")
+                .AllowAnyHeader()
+                .AllowAnyMethod());
+    });
 
-    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-    var roleManager = services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
-    var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
-    await DbSeeder.SeedAsync(
-        dbContext,
-        userManager,
-        roleManager,
-        app.Configuration,
-        logger);
+    builder.Services.AddHealthChecks()
+        .AddCheck("self", () => HealthCheckResult.Healthy(), tags: ["live"])
+        .AddDbContextCheck<AppDbContext>("database", tags: ["ready"]);
+
+    var app = builder.Build();
+
+    using (var scope = app.Services.CreateScope())
+    {
+        var services = scope.ServiceProvider;
+        var dbContext = services.GetRequiredService<AppDbContext>();
+        await dbContext.Database.MigrateAsync();
+
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
+        await DbSeeder.SeedAsync(
+            dbContext,
+            userManager,
+            roleManager,
+            app.Configuration,
+            logger);
+    }
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.UseSwagger();
+        app.UseSwaggerUI();
+    }
+
+    app.UseCors("ViteDev");
+    app.UseSerilogRequestLogging();
+
+    app.MapHealthChecks("/health/live", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("live")
+    });
+
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains("ready")
+    });
+
+    app.MapControllers();
+
+    await app.RunAsync();
 }
-
-if (app.Environment.IsDevelopment())
+catch (Exception exception)
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    Log.Fatal(exception, "Anjaam API terminated unexpectedly");
+    throw;
 }
-
-app.UseCors("ViteDev");
-
-app.MapHealthChecks("/health/live", new HealthCheckOptions
+finally
 {
-    Predicate = check => check.Tags.Contains("live")
-});
-
-app.MapHealthChecks("/health/ready", new HealthCheckOptions
-{
-    Predicate = check => check.Tags.Contains("ready")
-});
-
-app.MapControllers();
-
-app.Run();
+    await Log.CloseAndFlushAsync();
+}
 
 public partial class Program;
