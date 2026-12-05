@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
+using TaskManagement.Api.Errors;
 using TaskManagement.Api.Logging;
 using TaskManagement.Infrastructure;
 using TaskManagement.Infrastructure.Identity;
@@ -28,6 +29,8 @@ try
 
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddControllers();
+    builder.Services.AddProblemDetails();
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
 
@@ -61,6 +64,8 @@ try
             app.Configuration,
             logger);
     }
+
+    app.UseExceptionHandler();
 
     if (app.Environment.IsDevelopment())
     {
