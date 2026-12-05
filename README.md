@@ -42,10 +42,25 @@ dotnet build TaskManagement.slnx
 
 Starting the API applies migrations and seeds categories plus the local admin when `Seed:AdminPassword` is set.
 
-### 5. Start the React client
+### 5. Start the API
+
+```powershell
+dotnet run --project src/TaskManagement.Api
+```
+
+Default URL: `http://localhost:5083`.
+
+- Liveness (no SQL): `GET /health/live`
+- Readiness (checks SQL): `GET /health/ready`
+- Swagger UI (Development only): `http://localhost:5083/swagger`
+- CORS allows the Vite origin `http://localhost:5173`
+
+### 6. Start the React client
 
 ```powershell
 cd client
 npm install
 npm run dev
 ```
+
+Vite defaults to `http://localhost:5173`.
