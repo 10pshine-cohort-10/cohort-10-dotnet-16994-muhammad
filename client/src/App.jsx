@@ -1,17 +1,15 @@
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import LoginPage from './pages/LoginPage.jsx'
 
 function App() {
   return (
-    <main className="brand-shell">
-      <img
-        className="brand-lockup"
-        src="/anjaam-lockup.svg"
-        width="280"
-        height="64"
-        alt="Anjaam"
-      />
-      <p className="brand-tagline">Bring every task to completion.</p>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
