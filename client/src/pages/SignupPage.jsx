@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../api/auth.js'
 import { ApiError } from '../api/http.js'
+import BrandLockup from '../brand/BrandLockup.jsx'
 import './AuthPage.css'
 
 function formatSignupError(caught) {
@@ -42,26 +43,12 @@ function SignupPage() {
 
   return (
     <div className="auth-page">
-      <header className="auth-brand-band">
-        <img
-          className="auth-lockup auth-lockup--dark"
-          src="/anjaam-lockup-on-dark.svg"
-          width="280"
-          height="64"
-          alt=""
-        />
-      </header>
+      <aside className="auth-brand-panel">
+        <BrandLockup variant="dark" size="lg" showTagline />
+      </aside>
 
-      <main className="auth-panel">
-        <img
-          className="auth-lockup auth-lockup--light"
-          src="/anjaam-lockup.svg"
-          width="280"
-          height="64"
-          alt="Anjaam"
-        />
-
-        <p className="auth-tagline">Bring every task to completion.</p>
+      <main className="auth-form-panel">
+        <h1 className="auth-heading">Create account</h1>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <label className="auth-field">

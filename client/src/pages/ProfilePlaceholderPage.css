@@ -1,0 +1,28 @@
+.profile-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 14rem;
+  padding: 2rem 1.25rem;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--anjaam-stone) 35%, var(--anjaam-cream));
+  text-align: center;
+}
+
+.profile-placeholder__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--anjaam-forest);
+}
+
+.profile-placeholder__copy {
+  margin: 0;
+  max-width: 18rem;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--anjaam-forest) 68%, transparent);
+}

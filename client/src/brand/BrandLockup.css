@@ -1,0 +1,58 @@
+.brand-lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.brand-lockup__word {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  color: var(--anjaam-forest);
+}
+
+.brand-lockup--dark .brand-lockup__word {
+  color: var(--anjaam-cream);
+}
+
+.brand-lockup--md .brand-lockup__word {
+  font-size: clamp(1.85rem, 4.5vw, 2.35rem);
+}
+
+.brand-lockup--lg .brand-lockup__word {
+  font-size: clamp(2.4rem, 5.5vw, 3.4rem);
+}
+
+.brand-lockup__aa {
+  position: relative;
+  display: inline-block;
+}
+
+.brand-lockup__swoosh {
+  position: absolute;
+  left: 2%;
+  top: 48%;
+  width: 96%;
+  height: 0.38em;
+  color: var(--anjaam-terracotta);
+  pointer-events: none;
+}
+
+.brand-lockup__tagline {
+  margin: 0;
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--anjaam-cream) 78%, transparent);
+}
+
+.brand-lockup--light .brand-lockup__tagline {
+  color: color-mix(in srgb, var(--anjaam-forest) 55%, transparent);
+}
