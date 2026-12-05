@@ -2,7 +2,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using TaskManagement.Application.Auth;
 using TaskManagement.Application.Categories;
+using TaskManagement.Infrastructure.Auth;
 using TaskManagement.Infrastructure.Categories;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
@@ -36,6 +38,8 @@ public static class DependencyInjection
             .AddDefaultTokenProviders();
 
         services.AddScoped<ICategoryReadService, CategoryReadService>();
+        services.AddScoped<IUserAccountWriter, IdentityUserAccountWriter>();
+        services.AddScoped<IRegisterUserService, RegisterUserService>();
 
         return services;
     }
