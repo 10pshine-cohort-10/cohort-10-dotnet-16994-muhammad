@@ -13,6 +13,8 @@ namespace TaskManagement.IntegrationTests.Support;
 
 public sealed class AnjaamWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    public const string TestJwtKey = "AnjaamIntegrationTestSigningKey_AtLeast32Chars!";
+
     private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
     public AnjaamWebApplicationFactory()
@@ -26,6 +28,10 @@ public sealed class AnjaamWebApplicationFactory : WebApplicationFactory<Program>
         builder.UseSetting(
             "ConnectionStrings:DefaultConnection",
             "Server=localhost,1433;Database=Unused;User Id=sa;Password=Unused;TrustServerCertificate=True;Encrypt=False");
+        builder.UseSetting("Jwt:Key", TestJwtKey);
+        builder.UseSetting("Jwt:Issuer", "Anjaam");
+        builder.UseSetting("Jwt:Audience", "Anjaam");
+        builder.UseSetting("Jwt:AccessTokenMinutes", "60");
 
         builder.ConfigureServices(services =>
         {

@@ -30,9 +30,10 @@ docker compose up -d
 dotnet user-secrets init --project src/TaskManagement.Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=Anjaam;User Id=sa;Password=YOUR_LOCAL_PASSWORD;TrustServerCertificate=True;Encrypt=False" --project src/TaskManagement.Api
 dotnet user-secrets set "Seed:AdminPassword" "YOUR_ADMIN_PASSWORD" --project src/TaskManagement.Api
+dotnet user-secrets set "Jwt:Key" "YOUR_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS" --project src/TaskManagement.Api
 ```
 
-Use the same SQL password you put in `.env`. `Seed:AdminPassword` must meet the app rules (8+ characters, upper, lower, digit, symbol). It seeds Local Admin at `admin@anjaam.test`. Do not commit real passwords.
+Use the same SQL password you put in `.env`. `Seed:AdminPassword` must meet the app rules (8+ characters, upper, lower, digit, symbol). It seeds Local Admin at `admin@anjaam.test`. `Jwt:Key` signs 60-minute Anjaam access tokens (issuer/audience `Anjaam`). Do not commit real passwords or JWT keys.
 
 ### 4. Build the .NET solution
 

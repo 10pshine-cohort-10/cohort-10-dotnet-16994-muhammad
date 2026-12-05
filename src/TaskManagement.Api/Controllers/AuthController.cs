@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagement.Application.Auth;
 
@@ -5,7 +6,9 @@ namespace TaskManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/auth")]
-public sealed class AuthController(IRegisterUserService registerUserService) : ControllerBase
+public sealed class AuthController(
+    IRegisterUserService registerUserService,
+    ILoginUserService loginUserService) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(RegisterUserResult), StatusCodes.Status201Created)]
@@ -16,4 +19,19 @@ public sealed class AuthController(IRegisterUserService registerUserService) : C
         var result = await registerUserService.RegisterAsync(request, cancellationToken);
         return Created($"/api/auth/register/{result.Id}", result);
     }
+
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(LoginUserResult), StatusCodes.Status200OK)]
+    public async Task<ActionResult<LoginUserResult>> Login(
+        [FromBody] LoginUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await loginUserService.LoginAsync(request, cancellationToken);
+        return Ok(result);
+    }
+
+    [Authorize]
+    [HttpGet("verify")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult Verify() => NoContent();
 }

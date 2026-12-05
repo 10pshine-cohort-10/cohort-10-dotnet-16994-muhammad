@@ -37,9 +37,14 @@ public static class DependencyInjection
             .AddEntityFrameworkStores<AppDbContext>()
             .AddDefaultTokenProviders();
 
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+
         services.AddScoped<ICategoryReadService, CategoryReadService>();
         services.AddScoped<IUserAccountWriter, IdentityUserAccountWriter>();
         services.AddScoped<IRegisterUserService, RegisterUserService>();
+        services.AddScoped<IUserAuthenticator, IdentityUserAuthenticator>();
+        services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
+        services.AddScoped<ILoginUserService, LoginUserService>();
 
         return services;
     }

@@ -30,6 +30,15 @@ public class ExceptionMapperTests
     }
 
     [Fact]
+    public void Map_unauthorized_returns_401_with_stable_message()
+    {
+        var mapping = ExceptionMapper.Map(new UnauthorizedException());
+
+        Assert.Equal(401, mapping.StatusCode);
+        Assert.Equal(ErrorMessages.Unauthorized, mapping.Detail);
+    }
+
+    [Fact]
     public void Map_unexpected_returns_500_without_exception_message()
     {
         var exception = new InvalidOperationException("Secret internal failure with connection string");

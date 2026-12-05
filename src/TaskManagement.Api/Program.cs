@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
+using TaskManagement.Api.Auth;
 using TaskManagement.Api.Errors;
 using TaskManagement.Api.Logging;
 using TaskManagement.Infrastructure;
@@ -28,6 +29,7 @@ try
         .WriteTo.Console());
 
     builder.Services.AddInfrastructure(builder.Configuration);
+    builder.Services.AddAnjaamJwtAuth(builder.Configuration);
     builder.Services.AddControllers();
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -76,6 +78,8 @@ try
 
     app.UseCors("ViteDev");
     app.UseSerilogRequestLogging();
+    app.UseAuthentication();
+    app.UseAuthorization();
 
     app.MapHealthChecks("/health/live", new HealthCheckOptions
     {

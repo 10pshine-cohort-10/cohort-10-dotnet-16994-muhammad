@@ -21,6 +21,10 @@ public static class ExceptionMapper
                 403,
                 "Forbidden",
                 ErrorMessages.Forbidden),
+            UnauthorizedException => new ExceptionMapping(
+                401,
+                "Unauthorized",
+                ErrorMessages.Unauthorized),
             _ => new ExceptionMapping(
                 500,
                 "Internal Server Error",
