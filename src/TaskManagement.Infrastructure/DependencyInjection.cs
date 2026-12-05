@@ -45,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<IUserAuthenticator, IdentityUserAuthenticator>();
         services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
         services.AddScoped<ILoginUserService, LoginUserService>();
+        services.AddScoped<IUserDirectory, IdentityUserDirectory>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IAccountListService, AccountListService>();
 
         return services;
     }

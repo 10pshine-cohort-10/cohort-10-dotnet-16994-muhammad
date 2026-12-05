@@ -6,6 +6,7 @@ using Serilog;
 using TaskManagement.Api.Auth;
 using TaskManagement.Api.Errors;
 using TaskManagement.Api.Logging;
+using TaskManagement.Application.Auth;
 using TaskManagement.Infrastructure;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
@@ -19,17 +20,21 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog((context, services, configuration) => configuration
-        .ReadFrom.Configuration(context.Configuration)
-        .ReadFrom.Services(services)
-        .Enrich.FromLogContext()
-        .Enrich.WithProperty("Application", "Anjaam")
-        .Enrich.WithProperty("Environment", context.HostingEnvironment.EnvironmentName)
-        .Destructure.With<SensitiveDataDestructuringPolicy>()
-        .WriteTo.Console());
+    builder.Host.UseSerilog(
+        (context, services, configuration) => configuration
+            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext()
+            .Enrich.WithProperty("Application", "Anjaam")
+            .Enrich.WithProperty("Environment", context.HostingEnvironment.EnvironmentName)
+            .Destructure.With<SensitiveDataDestructuringPolicy>()
+            .WriteTo.Console(),
+        preserveStaticLogger: builder.Environment.IsEnvironment("Testing"));
 
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddAnjaamJwtAuth(builder.Configuration);
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ICurrentUserAccessor, HttpContextCurrentUserAccessor>();
     builder.Services.AddControllers();
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -102,7 +107,13 @@ catch (Exception exception)
 }
 finally
 {
-    await Log.CloseAndFlushAsync();
+    // WebApplicationFactory may build more than one host; flushing the static
+    // bootstrap logger can break subsequent hosts with "logger is already frozen".
+    var environmentName = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+    if (!string.Equals(environmentName, "Testing", StringComparison.OrdinalIgnoreCase))
+    {
+        await Log.CloseAndFlushAsync();
+    }
 }
 
 public partial class Program;

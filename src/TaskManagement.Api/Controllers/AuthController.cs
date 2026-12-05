@@ -8,7 +8,8 @@ namespace TaskManagement.Api.Controllers;
 [Route("api/auth")]
 public sealed class AuthController(
     IRegisterUserService registerUserService,
-    ILoginUserService loginUserService) : ControllerBase
+    ILoginUserService loginUserService,
+    IProfileService profileService) : ControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(RegisterUserResult), StatusCodes.Status201Created)]
@@ -28,6 +29,15 @@ public sealed class AuthController(
     {
         var result = await loginUserService.LoginAsync(request, cancellationToken);
         return Ok(result);
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType(typeof(UserProfile), StatusCodes.Status200OK)]
+    public async Task<ActionResult<UserProfile>> Me(CancellationToken cancellationToken)
+    {
+        var profile = await profileService.GetCurrentProfileAsync(cancellationToken);
+        return Ok(profile);
     }
 
     [Authorize]

@@ -11,7 +11,8 @@ using TaskManagement.IntegrationTests.Support;
 
 namespace TaskManagement.IntegrationTests.Auth;
 
-public class LoginApiTests : IClassFixture<AnjaamWebApplicationFactory>
+[Collection("AnjaamApi")]
+public class LoginApiTests
 {
     private readonly HttpClient _client;
 
