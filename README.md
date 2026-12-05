@@ -29,9 +29,10 @@ docker compose up -d
 ```powershell
 dotnet user-secrets init --project src/TaskManagement.Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=Anjaam;User Id=sa;Password=YOUR_LOCAL_PASSWORD;TrustServerCertificate=True;Encrypt=False" --project src/TaskManagement.Api
+dotnet user-secrets set "Seed:AdminPassword" "YOUR_ADMIN_PASSWORD" --project src/TaskManagement.Api
 ```
 
-Use the same password you put in `.env`.
+Use the same SQL password you put in `.env`. `Seed:AdminPassword` must meet the app rules (8+ characters, upper, lower, digit, symbol). It seeds Local Admin at `admin@anjaam.test`. Do not commit real passwords.
 
 ### 4. Build the .NET solution
 
@@ -39,7 +40,7 @@ Use the same password you put in `.env`.
 dotnet build TaskManagement.slnx
 ```
 
-The API host is still empty. Database use starts in a later phase.
+Starting the API applies migrations and seeds categories plus the local admin when `Seed:AdminPassword` is set.
 
 ### 5. Start the React client
 
