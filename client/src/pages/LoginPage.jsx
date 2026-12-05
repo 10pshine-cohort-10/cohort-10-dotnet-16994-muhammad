@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { login } from '../api/auth.js'
 import { setAccessToken } from '../auth/tokenStorage.js'
-import './LoginPage.css'
+import './AuthPage.css'
 
 function LoginPage() {
   const [email, setEmail] = useState('')
@@ -20,8 +20,7 @@ function LoginPage() {
       const result = await login({ email: email.trim(), password })
       setAccessToken(result.accessToken)
       setIsSignedIn(true)
-    } catch (caught) {
-      void caught
+    } catch {
       setError('Error: Invalid email or password')
       setIsSignedIn(false)
     } finally {
@@ -30,10 +29,10 @@ function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <header className="login-brand-band" aria-hidden="false">
+    <div className="auth-page">
+      <header className="auth-brand-band">
         <img
-          className="login-lockup login-lockup--dark"
+          className="auth-lockup auth-lockup--dark"
           src="/anjaam-lockup-on-dark.svg"
           width="280"
           height="64"
@@ -41,24 +40,24 @@ function LoginPage() {
         />
       </header>
 
-      <main className="login-panel">
+      <main className="auth-panel">
         <img
-          className="login-lockup login-lockup--light"
+          className="auth-lockup auth-lockup--light"
           src="/anjaam-lockup.svg"
           width="280"
           height="64"
           alt="Anjaam"
         />
 
-        <p className="login-tagline">Bring every task to completion.</p>
+        <p className="auth-tagline">Bring every task to completion.</p>
 
         {isSignedIn ? (
-          <p className="login-success" role="status">
+          <p className="auth-success" role="status">
             You are signed in. The session token is ready.
           </p>
         ) : (
-          <form className="login-form" onSubmit={handleSubmit} noValidate>
-            <label className="login-field">
+          <form className="auth-form" onSubmit={handleSubmit} noValidate>
+            <label className="auth-field">
               <span className="visually-hidden">Email</span>
               <input
                 type="email"
@@ -71,7 +70,7 @@ function LoginPage() {
               />
             </label>
 
-            <label className="login-field">
+            <label className="auth-field">
               <span className="visually-hidden">Password</span>
               <input
                 type="password"
@@ -85,19 +84,19 @@ function LoginPage() {
             </label>
 
             {error ? (
-              <p className="login-error" role="alert">
+              <p className="auth-error" role="alert">
                 {error}
               </p>
             ) : null}
 
-            <button className="login-submit" type="submit" disabled={isSubmitting}>
+            <button className="auth-submit" type="submit" disabled={isSubmitting}>
               {isSubmitting ? 'Signing in…' : 'Log in'}
             </button>
           </form>
         )}
 
         {!isSignedIn ? (
-          <p className="login-signup">
+          <p className="auth-alt">
             <Link to="/signup">Sign up</Link>
           </p>
         ) : null}

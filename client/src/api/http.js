@@ -1,13 +1,28 @@
 import { API_BASE_URL } from './config.js'
 
 export class ApiError extends Error {
-  constructor(status, title, detail) {
+  constructor(status, title, detail, errors = null) {
     super(detail || title || 'Request failed')
     this.name = 'ApiError'
     this.status = status
     this.title = title
     this.detail = detail
+    this.errors = errors
   }
+}
+
+function firstValidationMessage(errors) {
+  if (!errors || typeof errors !== 'object') {
+    return null
+  }
+
+  for (const value of Object.values(errors)) {
+    if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'string') {
+      return value[0]
+    }
+  }
+
+  return null
 }
 
 export async function apiRequest(path, options = {}) {
@@ -29,10 +44,17 @@ export async function apiRequest(path, options = {}) {
   const payload = isJson ? await response.json() : null
 
   if (!response.ok) {
+    const errors = payload?.errors ?? null
+    const detail =
+      firstValidationMessage(errors) ??
+      payload?.detail ??
+      'Request failed'
+
     throw new ApiError(
       response.status,
       payload?.title,
-      payload?.detail ?? 'Request failed',
+      detail,
+      errors,
     )
   }
 
