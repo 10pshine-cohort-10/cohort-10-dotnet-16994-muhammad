@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" role="img" aria-label="ANJAAM">
+  <text
+    x="160"
+    y="48"
+    text-anchor="middle"
+    fill="#F7F5EE"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="42"
+    font-weight="700"
+    letter-spacing="0.04em"
+  >ANJAAM</text>
+  <path
+    fill="none"
+    stroke="#C65A3A"
+    stroke-width="3.5"
+    stroke-linecap="round"
+    d="M132 38 C148 31, 172 31, 188 38"
+  />
+</svg>

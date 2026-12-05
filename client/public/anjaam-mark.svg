@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ANJAAM">
+  <path fill="#1E2D26" d="M10 52 L22 16 L27 16 L39 52 H32.8 L30.2 43 H18.8 L16.2 52 Z M20.4 37.5 H28.6 L24.5 25.2 Z"/>
+  <path fill="#1E2D26" d="M26 52 L38 16 L43 16 L55 52 H48.8 L46.2 43 H34.8 L32.2 52 Z M36.4 37.5 H44.6 L40.5 25.2 Z"/>
+  <path fill="none" stroke="#C65A3A" stroke-width="3.4" stroke-linecap="round" d="M16.5 35.5 C26 30.8, 40 30.8, 49.5 35.5"/>
+</svg>

@@ -1,0 +1,49 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+:root {
+  --anjaam-forest: #1e2d26;
+  --anjaam-terracotta: #c65a3a;
+  --anjaam-cream: #f7f5ee;
+  --anjaam-sage: #8a9a7b;
+  --anjaam-stone: #d3cec6;
+
+  /* Legacy aliases used during theme migration */
+  --anjaam-green: var(--anjaam-forest);
+  --anjaam-orange: var(--anjaam-terracotta);
+
+  color: var(--anjaam-forest);
+  background: var(--anjaam-cream);
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100svh;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

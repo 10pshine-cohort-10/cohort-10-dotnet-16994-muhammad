@@ -1,0 +1,54 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using TaskManagement.Application.Auth;
+using TaskManagement.Application.Categories;
+using TaskManagement.Infrastructure.Auth;
+using TaskManagement.Infrastructure.Categories;
+using TaskManagement.Infrastructure.Identity;
+using TaskManagement.Infrastructure.Persistence;
+
+namespace TaskManagement.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? throw new InvalidOperationException(
+                "Connection string 'DefaultConnection' is not configured.");
+
+        services.AddDbContext<AppDbContext>(options =>
+            options.UseSqlServer(connectionString));
+
+        services
+            .AddIdentity<ApplicationUser, IdentityRole<Guid>>(options =>
+            {
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = true;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
+
+        services.Configure<JwtOptions>(configuration.GetSection(JwtOptions.SectionName));
+
+        services.AddScoped<ICategoryReadService, CategoryReadService>();
+        services.AddScoped<IUserAccountWriter, IdentityUserAccountWriter>();
+        services.AddScoped<IRegisterUserService, RegisterUserService>();
+        services.AddScoped<IUserAuthenticator, IdentityUserAuthenticator>();
+        services.AddScoped<ITokenIssuer, JwtTokenIssuer>();
+        services.AddScoped<ILoginUserService, LoginUserService>();
+        services.AddScoped<IUserDirectory, IdentityUserDirectory>();
+        services.AddScoped<IProfileService, ProfileService>();
+        services.AddScoped<IAccountListService, AccountListService>();
+
+        return services;
+    }
+}
