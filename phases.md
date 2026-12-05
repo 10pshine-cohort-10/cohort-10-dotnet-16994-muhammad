@@ -149,9 +149,11 @@ Acceptance criteria:
 
 - Task, category, status, priority, and a plain user exist.
 - Domain does not reference Identity or Entity Framework.
+- Entity ids are `Guid`.
 - Title, category, and assignee are required. Description and due date are optional.
 - Status is Pending, In progress, or Completed. Priority is Low, Medium, or High.
 - Creator is stored and does not grant access.
+- Task has `CreatedAt` and `UpdatedAt` in UTC, plus soft-delete fields `IsActive` and `DeletedAt`. Soft delete is tasks only.
 
 Commit: `feat(domain): add task, category, and user types`
 
@@ -167,7 +169,7 @@ Acceptance criteria:
 
 - EF maps the domain types. Identity is linked outside Domain.
 - Work, Personal, and Study are seeded.
-- One local admin is seeded from development settings: display name Local Admin, email `admin@taskmanagement.local`.
+- One local admin is seeded from development settings: display name Local Admin, email `admin@anjaam.test`.
 - Nothing in the API creates or deletes a category.
 - One read-only list returns Work, Personal, and Study.
 - The data-access test covers the seed.
@@ -467,7 +469,7 @@ Commit: `feat(tasks): update a task`
 
 ### PHASE-05-TASK-05 — Delete a task
 
-Description: Remove a visible task. The activity log entry stays. There is no restore.
+Description: Soft-delete a visible task. Set `IsActive` to false and `DeletedAt` to UTC. The row stays. The activity log entry stays. There is no restore.
 
 Scope: delete endpoint, tests.
 
@@ -476,7 +478,8 @@ Dependencies: PHASE-05-TASK-03.
 Acceptance criteria:
 
 - Delete follows the same visibility rule as get.
-- The row is removed.
+- The task is soft-deleted (`IsActive` false, `DeletedAt` set). The row is not hard-removed.
+- Soft-deleted tasks no longer appear in list, detail, counts, export, or SignalR.
 - The activity log entry remains.
 - Service tests and an API test ship in this commit.
 
@@ -753,9 +756,8 @@ The project is complete when every task's acceptance criteria are met, the cover
 
 These do not block PHASE-01-TASK-01 or PHASE-01-TASK-02. Each one has to be settled before the task that uses it.
 
-- The seeded admin is Local Admin, `admin@taskmanagement.local`. The password stays in development settings. Change this before PHASE-02-TASK-02 if a different account is wanted.
 - The React app keeps the JWT in session storage. It is cleared on logout and when the browser session ends. Change this before PHASE-04-TASK-05 if a different store is wanted.
 - CSV column order is title, description, status, priority, category, due date, and assignee email. PHASE-06-TASK-01 owns the header spelling, and import uses those same headers.
 - SonarQube configuration does not require a running server. Project completion still requires a scan report or a recorded blocker if no server exists.
 
-The product name is settled. It is Anjaam.
+Settled: product name Anjaam; seeded admin Local Admin at `admin@anjaam.test`; task soft delete with `IsActive` and `DeletedAt` (no hard delete, no restore).

@@ -176,17 +176,19 @@ Locked for this build.
 
 The product name is Anjaam (انجام). It means outcome or completion. The line under the name is "Bring every task to completion." The assignment title in the README stays Task Management Tool so the submission matches the portal. The logo is designed and approved later. It is not chosen in this document.
 
+User-facing product identity, seeded accounts, JWT issuer and audience, and the local database name use Anjaam. They do not use a `taskmanagement` host or product slug. Solution and project folder names may stay `TaskManagement.*` for the internship template.
+
 ### Roles
 
 Two roles: Admin and User. "Super user" in the dashboard means Admin. There is no third role.
 
-Signup creates a User. It cannot create an Admin. One Admin account is seeded for local development, and its password stays in development settings. After signup the person signs in. Login stores the session. Once the application shell exists, a successful login opens that shell. Once the dashboard exists, it is the home inside that shell. Signup itself never opens a session.
+Signup creates a User. It cannot create an Admin. One Admin account is seeded for local development: display name Local Admin, email `admin@anjaam.test`. Its password stays in development settings. After signup the person signs in. Login stores the session. Once the application shell exists, a successful login opens that shell. Once the dashboard exists, it is the home inside that shell. Signup itself never opens a session.
 
 ### Visibility
 
-A regular user sees tasks assigned to them. An admin sees every task. The creator is stored for the activity log and does not grant access. After an admin assigns a task to someone else, the previous assignee loses it.
+A regular user sees tasks assigned to them. An admin sees every active task. The creator is stored for the activity log and does not grant access. After an admin assigns a task to someone else, the previous assignee loses it.
 
-Counts, list, detail, update, delete, and export all use this rule. Dashboard counts ignore list filters. A missing task, and a task the caller cannot see, both return not found.
+Soft-deleted tasks are excluded from list, detail, counts, export, and SignalR. Counts, list, detail, update, delete, and export all use the visibility rule on active tasks only. Dashboard counts ignore list filters. A missing task, a soft-deleted task, and a task the caller cannot see, all return not found.
 
 ### Assignment
 
@@ -194,7 +196,7 @@ Every task has one assignee. A user can only assign a task to themselves, on cre
 
 ### Edit and delete
 
-A user may edit or delete a task only while it is assigned to them. An admin may edit or delete any task. Delete is a control on the task detail screen and removes the task. The Serilog activity entry remains. There is no restore.
+A user may edit or delete a task only while it is assigned to them. An admin may edit or delete any active task. Delete is a control on the task detail screen. It soft-deletes the task: `IsActive` becomes false, `DeletedAt` is set to UTC, and the row stays in the database. Soft delete applies to tasks only. The Serilog activity entry remains. There is no restore.
 
 A user cannot change the assignee. An admin can.
 
