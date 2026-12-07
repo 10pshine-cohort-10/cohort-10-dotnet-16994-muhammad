@@ -10,21 +10,37 @@ public sealed class ListTasksService(
     public const int PageSize = 20;
 
     public async Task<TaskListResult> ListAsync(
-        int page = 1,
+        ListTasksQuery query,
         CancellationToken cancellationToken = default)
     {
         var userId = currentUserAccessor.UserId
             ?? throw new UnauthorizedException();
 
-        var safePage = page < 1 ? 1 : page;
+        var isAdmin = currentUserAccessor.IsInRole(RoleNames.Admin);
+
+        if (query.AssigneeId is not null && !isAdmin)
+        {
+            throw new ForbiddenException();
+        }
+
+        var safePage = query.Page < 1 ? 1 : query.Page;
         var skip = (safePage - 1) * PageSize;
 
-        Guid? assigneeFilter = currentUserAccessor.IsInRole(RoleNames.Admin)
-            ? null
+        Guid? visibilityAssigneeId = isAdmin
+            ? query.AssigneeId
             : userId;
 
+        var filters = new TaskListFilters(
+            query.Search,
+            query.Status,
+            query.Priority,
+            query.CategoryId,
+            query.DueDateFrom,
+            query.DueDateTo);
+
         var (items, totalCount) = await taskRepository.ListVisibleAsync(
-            assigneeFilter,
+            visibilityAssigneeId,
+            filters,
             skip,
             PageSize,
             cancellationToken);

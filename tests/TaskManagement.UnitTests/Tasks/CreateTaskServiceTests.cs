@@ -191,13 +191,14 @@ public class CreateTaskServiceTests
             Task.CompletedTask;
 
         public Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
-            Guid? assigneeFilter,
+            Guid? visibilityAssigneeId,
+            TaskListFilters filters,
             int skip,
             int take,
             CancellationToken cancellationToken = default)
         {
             IEnumerable<TaskItem> query = Items;
-            if (assigneeFilter is { } assigneeId)
+            if (visibilityAssigneeId is { } assigneeId)
             {
                 query = query.Where(task => task.AssigneeId == assigneeId);
             }

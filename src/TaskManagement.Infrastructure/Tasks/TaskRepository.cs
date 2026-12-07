@@ -30,16 +30,55 @@ public sealed class TaskRepository(AppDbContext dbContext) : ITaskRepository
         dbContext.SaveChangesAsync(cancellationToken);
 
     public async Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
-        Guid? assigneeFilter,
+        Guid? visibilityAssigneeId,
+        TaskListFilters filters,
         int skip,
         int take,
         CancellationToken cancellationToken = default)
     {
         var query = dbContext.Tasks.AsNoTracking();
 
-        if (assigneeFilter is { } assigneeId)
+        if (visibilityAssigneeId is { } assigneeId)
         {
             query = query.Where(task => task.AssigneeId == assigneeId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(filters.Search))
+        {
+            var term = filters.Search.Trim().ToLower();
+            query = query.Where(task =>
+                task.Title.ToLower().Contains(term) ||
+                (task.Description != null && task.Description.ToLower().Contains(term)));
+        }
+
+        if (filters.Status is { } status)
+        {
+            query = query.Where(task => task.Status == status);
+        }
+
+        if (filters.Priority is { } priority)
+        {
+            query = query.Where(task => task.Priority == priority);
+        }
+
+        if (filters.CategoryId is { } categoryId)
+        {
+            query = query.Where(task => task.CategoryId == categoryId);
+        }
+
+        if (filters.DueDateFrom is not null || filters.DueDateTo is not null)
+        {
+            query = query.Where(task => task.DueDate != null);
+
+            if (filters.DueDateFrom is { } from)
+            {
+                query = query.Where(task => task.DueDate >= from);
+            }
+
+            if (filters.DueDateTo is { } to)
+            {
+                query = query.Where(task => task.DueDate <= to);
+            }
         }
 
         var totalCount = await query.CountAsync(cancellationToken);

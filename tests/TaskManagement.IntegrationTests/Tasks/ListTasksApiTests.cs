@@ -6,6 +6,7 @@ using TaskManagement.Application.Auth;
 using TaskManagement.Application.Tasks;
 using TaskManagement.Infrastructure.Persistence.Seed;
 using TaskManagement.IntegrationTests.Support;
+using DomainTaskStatus = TaskManagement.Domain.Enums.TaskStatus;
 
 namespace TaskManagement.IntegrationTests.Tasks;
 
@@ -75,6 +76,48 @@ public class ListTasksApiTests
         Assert.Equal(0, document.RootElement.GetProperty("items").GetArrayLength());
     }
 
+    [Fact]
+    public async Task List_filters_by_search_and_status()
+    {
+        var email = $"filter-{Guid.NewGuid():N}@anjaam.test";
+        await RegisterAsync(email, "Passw0rd!");
+        var token = await LoginAsync(email, "Passw0rd!");
+        var userId = await GetUserIdAsync(token);
+
+        await CreateTaskAsync(token, "Alpha report", userId, DomainTaskStatus.Pending);
+        await CreateTaskAsync(token, "Alpha review", userId, DomainTaskStatus.InProgress);
+        await CreateTaskAsync(token, "Beta report", userId, DomainTaskStatus.InProgress);
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"/api/tasks?search=alpha&status={(int)DomainTaskStatus.InProgress}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        using var document = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+        var root = document.RootElement;
+        Assert.Equal(1, root.GetProperty("totalCount").GetInt32());
+        Assert.Equal("Alpha review", root.GetProperty("items")[0].GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task List_forbids_regular_user_assignee_filter()
+    {
+        var email = $"nofilter-{Guid.NewGuid():N}@anjaam.test";
+        await RegisterAsync(email, "Passw0rd!");
+        var token = await LoginAsync(email, "Passw0rd!");
+
+        using var request = new HttpRequestMessage(
+            HttpMethod.Get,
+            $"/api/tasks?assigneeId={Guid.NewGuid()}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var response = await _client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
     private async Task RegisterAsync(string email, string password)
     {
         var response = await _client.PostAsJsonAsync(
@@ -107,14 +150,19 @@ public class ListTasksApiTests
         return document.RootElement.GetProperty("id").GetGuid();
     }
 
-    private async Task CreateTaskAsync(string token, string title, Guid assigneeId)
+    private async Task CreateTaskAsync(
+        string token,
+        string title,
+        Guid assigneeId,
+        DomainTaskStatus? status = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "/api/tasks");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         request.Content = JsonContent.Create(new CreateTaskRequest(
             title,
             CategorySeedData.WorkId,
-            assigneeId));
+            assigneeId,
+            Status: status));
 
         var response = await _client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);

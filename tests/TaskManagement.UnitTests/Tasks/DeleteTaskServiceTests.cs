@@ -139,13 +139,14 @@ public class DeleteTaskServiceTests
         }
 
         public Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
-            Guid? assigneeFilter,
+            Guid? visibilityAssigneeId,
+            TaskListFilters filters,
             int skip,
             int take,
             CancellationToken cancellationToken = default)
         {
             IEnumerable<TaskItem> query = Items.Where(task => task.IsActive);
-            if (assigneeFilter is { } assigneeId)
+            if (visibilityAssigneeId is { } assigneeId)
             {
                 query = query.Where(task => task.AssigneeId == assigneeId);
             }

@@ -13,7 +13,8 @@ public interface ITaskRepository
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
     Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
-        Guid? assigneeFilter,
+        Guid? visibilityAssigneeId,
+        TaskListFilters filters,
         int skip,
         int take,
         CancellationToken cancellationToken = default);

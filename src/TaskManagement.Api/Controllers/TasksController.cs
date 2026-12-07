@@ -18,10 +18,10 @@ public sealed class TasksController(
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
     public async Task<ActionResult<TaskListResult>> List(
-        [FromQuery] int page = 1,
+        [FromQuery] ListTasksQuery query,
         CancellationToken cancellationToken = default)
     {
-        var result = await listTasksService.ListAsync(page, cancellationToken);
+        var result = await listTasksService.ListAsync(query, cancellationToken);
         return Ok(result);
     }
 
