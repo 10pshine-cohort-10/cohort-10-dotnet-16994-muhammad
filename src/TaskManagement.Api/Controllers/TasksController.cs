@@ -10,7 +10,8 @@ namespace TaskManagement.Api.Controllers;
 public sealed class TasksController(
     ICreateTaskService createTaskService,
     IListTasksService listTasksService,
-    IGetTaskService getTaskService) : ControllerBase
+    IGetTaskService getTaskService,
+    IUpdateTaskService updateTaskService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -40,5 +41,16 @@ public sealed class TasksController(
     {
         var result = await createTaskService.CreateAsync(request, cancellationToken);
         return Created($"/api/tasks/{result.Id}", result);
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(TaskSummary), StatusCodes.Status200OK)]
+    public async Task<ActionResult<TaskSummary>> Update(
+        Guid id,
+        [FromBody] UpdateTaskRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await updateTaskService.UpdateAsync(id, request, cancellationToken);
+        return Ok(result);
     }
 }

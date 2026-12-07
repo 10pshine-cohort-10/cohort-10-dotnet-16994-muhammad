@@ -126,6 +126,12 @@ public class GetTaskServiceTests
         public Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.FirstOrDefault(task => task.Id == id && task.IsActive));
 
+        public Task<TaskItem?> GetTrackedByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+            GetByIdAsync(id, cancellationToken);
+
+        public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
         public Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
             Guid? assigneeFilter,
             int skip,

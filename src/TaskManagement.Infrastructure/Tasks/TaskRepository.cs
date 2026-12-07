@@ -19,6 +19,15 @@ public sealed class TaskRepository(AppDbContext dbContext) : ITaskRepository
             .FirstOrDefaultAsync(task => task.Id == id, cancellationToken);
     }
 
+    public async Task<TaskItem?> GetTrackedByIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await dbContext.Tasks
+            .FirstOrDefaultAsync(task => task.Id == id, cancellationToken);
+    }
+
+    public Task SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        dbContext.SaveChangesAsync(cancellationToken);
+
     public async Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
         Guid? assigneeFilter,
         int skip,

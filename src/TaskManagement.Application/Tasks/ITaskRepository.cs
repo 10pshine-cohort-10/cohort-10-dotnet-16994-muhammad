@@ -8,6 +8,10 @@ public interface ITaskRepository
 
     Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
+    Task<TaskItem?> GetTrackedByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
         Guid? assigneeFilter,
         int skip,
