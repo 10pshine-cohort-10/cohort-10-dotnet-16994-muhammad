@@ -17,4 +17,8 @@ public interface ITaskRepository
         int skip,
         int take,
         CancellationToken cancellationToken = default);
+
+    Task<TaskStatusCounts> CountVisibleByStatusAsync(
+        Guid? assigneeFilter,
+        CancellationToken cancellationToken = default);
 }

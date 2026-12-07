@@ -148,5 +148,22 @@ public class GetTaskServiceTests
             return Task.FromResult<(IReadOnlyList<TaskItem>, int)>(
                 (filtered.Skip(skip).Take(take).ToList(), filtered.Count));
         }
+
+        public Task<TaskStatusCounts> CountVisibleByStatusAsync(
+            Guid? assigneeFilter,
+            CancellationToken cancellationToken = default)
+        {
+            IEnumerable<TaskItem> query = _items.Where(task => task.IsActive);
+            if (assigneeFilter is { } assigneeId)
+            {
+                query = query.Where(task => task.AssigneeId == assigneeId);
+            }
+
+            var items = query.ToList();
+            return Task.FromResult(new TaskStatusCounts(
+                items.Count(task => task.Status == DomainTaskStatus.Pending),
+                items.Count(task => task.Status == DomainTaskStatus.InProgress),
+                items.Count(task => task.Status == DomainTaskStatus.Completed)));
+        }
     }
 }

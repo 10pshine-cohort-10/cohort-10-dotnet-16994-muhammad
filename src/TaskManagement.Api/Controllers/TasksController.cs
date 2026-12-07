@@ -12,7 +12,8 @@ public sealed class TasksController(
     IListTasksService listTasksService,
     IGetTaskService getTaskService,
     IUpdateTaskService updateTaskService,
-    IDeleteTaskService deleteTaskService) : ControllerBase
+    IDeleteTaskService deleteTaskService,
+    ICountTasksService countTasksService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -21,6 +22,15 @@ public sealed class TasksController(
         CancellationToken cancellationToken = default)
     {
         var result = await listTasksService.ListAsync(page, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("counts")]
+    [ProducesResponseType(typeof(TaskStatusCounts), StatusCodes.Status200OK)]
+    public async Task<ActionResult<TaskStatusCounts>> Counts(
+        CancellationToken cancellationToken)
+    {
+        var result = await countTasksService.CountAsync(cancellationToken);
         return Ok(result);
     }
 

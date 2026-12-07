@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TaskManagement.Application.Tasks;
 using TaskManagement.Domain.Entities;
 using TaskManagement.Infrastructure.Persistence;
+using DomainTaskStatus = TaskManagement.Domain.Enums.TaskStatus;
 
 namespace TaskManagement.Infrastructure.Tasks;
 
@@ -52,5 +53,28 @@ public sealed class TaskRepository(AppDbContext dbContext) : ITaskRepository
             .ToListAsync(cancellationToken);
 
         return (items, totalCount);
+    }
+
+    public async Task<TaskStatusCounts> CountVisibleByStatusAsync(
+        Guid? assigneeFilter,
+        CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Tasks.AsNoTracking();
+
+        if (assigneeFilter is { } assigneeId)
+        {
+            query = query.Where(task => task.AssigneeId == assigneeId);
+        }
+
+        var groups = await query
+            .GroupBy(task => task.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToListAsync(cancellationToken);
+
+        var pending = groups.FirstOrDefault(group => group.Status == DomainTaskStatus.Pending)?.Count ?? 0;
+        var inProgress = groups.FirstOrDefault(group => group.Status == DomainTaskStatus.InProgress)?.Count ?? 0;
+        var completed = groups.FirstOrDefault(group => group.Status == DomainTaskStatus.Completed)?.Count ?? 0;
+
+        return new TaskStatusCounts(pending, inProgress, completed);
     }
 }
