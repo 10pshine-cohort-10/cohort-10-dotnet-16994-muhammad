@@ -13,3 +13,17 @@ export function deleteTask(id) {
     method: 'DELETE',
   })
 }
+
+export function createTask(payload) {
+  return apiRequest('/api/tasks', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateTask(id, payload) {
+  return apiRequest(`/api/tasks/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}

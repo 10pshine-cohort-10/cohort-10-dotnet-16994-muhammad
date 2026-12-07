@@ -6,7 +6,7 @@ import LoginPage from './pages/LoginPage.jsx'
 import ProfilePage from './pages/ProfilePage.jsx'
 import SignupPage from './pages/SignupPage.jsx'
 import TaskDetailPage from './pages/TaskDetailPage.jsx'
-import TaskFormPlaceholder from './pages/TaskFormPlaceholder.jsx'
+import TaskFormPage from './pages/TaskFormPage.jsx'
 
 function App() {
   return (
@@ -24,7 +24,8 @@ function App() {
         >
           <Route index element={<Navigate to="dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="tasks/:taskId/edit" element={<TaskFormPlaceholder />} />
+          <Route path="tasks/new" element={<TaskFormPage />} />
+          <Route path="tasks/:taskId/edit" element={<TaskFormPage />} />
           <Route path="tasks/:taskId" element={<TaskDetailPage />} />
           <Route path="profile" element={<ProfilePage />} />
         </Route>

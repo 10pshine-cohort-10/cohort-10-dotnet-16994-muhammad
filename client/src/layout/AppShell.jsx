@@ -47,6 +47,25 @@ function AppShellFrame() {
           </NavLink>
 
           <NavLink
+            to="/app/tasks/new"
+            className={({ isActive }) =>
+              isActive ? 'app-shell__link app-shell__link--active' : 'app-shell__link'
+            }
+          >
+            <svg
+              className="app-shell__link-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+            </svg>
+            New task
+          </NavLink>
+
+          <NavLink
             to="/app/profile"
             className={({ isActive }) =>
               isActive ? 'app-shell__link app-shell__link--active' : 'app-shell__link'
