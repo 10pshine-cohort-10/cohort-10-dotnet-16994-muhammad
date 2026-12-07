@@ -11,7 +11,8 @@ public sealed class TasksController(
     ICreateTaskService createTaskService,
     IListTasksService listTasksService,
     IGetTaskService getTaskService,
-    IUpdateTaskService updateTaskService) : ControllerBase
+    IUpdateTaskService updateTaskService,
+    IDeleteTaskService deleteTaskService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -52,5 +53,15 @@ public sealed class TasksController(
     {
         var result = await updateTaskService.UpdateAsync(id, request, cancellationToken);
         return Ok(result);
+    }
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Delete(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        await deleteTaskService.DeleteAsync(id, cancellationToken);
+        return NoContent();
     }
 }
