@@ -2,6 +2,7 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: 1fr;
+  align-content: start;
   background: var(--anjaam-cream);
   color: var(--anjaam-forest);
 }
@@ -90,6 +91,8 @@
 @media (min-width: 900px) {
   .app-shell {
     grid-template-columns: 15.5rem minmax(0, 1fr);
+    align-content: stretch;
+    min-height: 100svh;
   }
 
   .app-shell__sidebar {

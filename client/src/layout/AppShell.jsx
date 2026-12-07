@@ -24,6 +24,29 @@ function AppShellFrame() {
 
         <nav className="app-shell__nav">
           <NavLink
+            to="/app/dashboard"
+            className={({ isActive }) =>
+              isActive ? 'app-shell__link app-shell__link--active' : 'app-shell__link'
+            }
+            end
+          >
+            <svg
+              className="app-shell__link-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              aria-hidden="true"
+            >
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.25" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.25" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.25" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.25" />
+            </svg>
+            Dashboard
+          </NavLink>
+
+          <NavLink
             to="/app/profile"
             className={({ isActive }) =>
               isActive ? 'app-shell__link app-shell__link--active' : 'app-shell__link'
