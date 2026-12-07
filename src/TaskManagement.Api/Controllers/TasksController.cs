@@ -13,7 +13,8 @@ public sealed class TasksController(
     IGetTaskService getTaskService,
     IUpdateTaskService updateTaskService,
     IDeleteTaskService deleteTaskService,
-    ICountTasksService countTasksService) : ControllerBase
+    ICountTasksService countTasksService,
+    IExportTasksService exportTasksService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -32,6 +33,17 @@ public sealed class TasksController(
     {
         var result = await countTasksService.CountAsync(cancellationToken);
         return Ok(result);
+    }
+
+    [HttpGet("export")]
+    [Produces("text/csv")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<IActionResult> Export(
+        [FromQuery] ExportTasksQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await exportTasksService.ExportAsync(query, cancellationToken);
+        return File(result.Content, result.ContentType, result.FileName);
     }
 
     [HttpGet("{id:guid}")]
