@@ -9,7 +9,8 @@ namespace TaskManagement.Api.Controllers;
 [Route("api/tasks")]
 public sealed class TasksController(
     ICreateTaskService createTaskService,
-    IListTasksService listTasksService) : ControllerBase
+    IListTasksService listTasksService,
+    IGetTaskService getTaskService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -18,6 +19,16 @@ public sealed class TasksController(
         CancellationToken cancellationToken = default)
     {
         var result = await listTasksService.ListAsync(page, cancellationToken);
+        return Ok(result);
+    }
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(TaskSummary), StatusCodes.Status200OK)]
+    public async Task<ActionResult<TaskSummary>> GetById(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await getTaskService.GetByIdAsync(id, cancellationToken);
         return Ok(result);
     }
 

@@ -6,6 +6,8 @@ public interface ITaskRepository
 {
     Task AddAsync(TaskItem task, CancellationToken cancellationToken = default);
 
+    Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
         Guid? assigneeFilter,
         int skip,

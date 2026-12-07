@@ -54,6 +54,7 @@ public static class DependencyInjection
         services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddScoped<ICreateTaskService, CreateTaskService>();
         services.AddScoped<IListTasksService, ListTasksService>();
+        services.AddScoped<IGetTaskService, GetTaskService>();
 
         return services;
     }

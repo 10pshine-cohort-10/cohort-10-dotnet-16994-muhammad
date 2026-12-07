@@ -39,6 +39,15 @@ public class ExceptionMapperTests
     }
 
     [Fact]
+    public void Map_not_found_returns_404_with_stable_message()
+    {
+        var mapping = ExceptionMapper.Map(new NotFoundException());
+
+        Assert.Equal(404, mapping.StatusCode);
+        Assert.Equal(ErrorMessages.NotFound, mapping.Detail);
+    }
+
+    [Fact]
     public void Map_unexpected_returns_500_without_exception_message()
     {
         var exception = new InvalidOperationException("Secret internal failure with connection string");

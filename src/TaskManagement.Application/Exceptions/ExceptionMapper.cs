@@ -25,6 +25,10 @@ public static class ExceptionMapper
                 401,
                 "Unauthorized",
                 ErrorMessages.Unauthorized),
+            NotFoundException => new ExceptionMapping(
+                404,
+                "Not Found",
+                ErrorMessages.NotFound),
             _ => new ExceptionMapping(
                 500,
                 "Internal Server Error",
