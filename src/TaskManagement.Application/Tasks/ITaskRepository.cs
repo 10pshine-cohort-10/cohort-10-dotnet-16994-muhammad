@@ -5,4 +5,10 @@ namespace TaskManagement.Application.Tasks;
 public interface ITaskRepository
 {
     Task AddAsync(TaskItem task, CancellationToken cancellationToken = default);
+
+    Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
+        Guid? assigneeFilter,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default);
 }

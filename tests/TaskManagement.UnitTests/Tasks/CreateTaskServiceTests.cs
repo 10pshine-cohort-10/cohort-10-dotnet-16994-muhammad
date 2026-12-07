@@ -180,5 +180,27 @@ public class CreateTaskServiceTests
             Items.Add(task);
             return Task.CompletedTask;
         }
+
+        public Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
+            Guid? assigneeFilter,
+            int skip,
+            int take,
+            CancellationToken cancellationToken = default)
+        {
+            IEnumerable<TaskItem> query = Items;
+            if (assigneeFilter is { } assigneeId)
+            {
+                query = query.Where(task => task.AssigneeId == assigneeId);
+            }
+
+            var filtered = query
+                .OrderByDescending(task => task.DueDate.HasValue)
+                .ThenBy(task => task.DueDate)
+                .ThenBy(task => task.Title)
+                .ToList();
+
+            return Task.FromResult<(IReadOnlyList<TaskItem>, int)>(
+                (filtered.Skip(skip).Take(take).ToList(), filtered.Count));
+        }
     }
 }

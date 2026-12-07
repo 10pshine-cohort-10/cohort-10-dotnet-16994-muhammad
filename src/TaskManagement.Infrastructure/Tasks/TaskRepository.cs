@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using TaskManagement.Application.Tasks;
 using TaskManagement.Domain.Entities;
 using TaskManagement.Infrastructure.Persistence;
@@ -10,5 +11,31 @@ public sealed class TaskRepository(AppDbContext dbContext) : ITaskRepository
     {
         dbContext.Tasks.Add(task);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<(IReadOnlyList<TaskItem> Items, int TotalCount)> ListVisibleAsync(
+        Guid? assigneeFilter,
+        int skip,
+        int take,
+        CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Tasks.AsNoTracking();
+
+        if (assigneeFilter is { } assigneeId)
+        {
+            query = query.Where(task => task.AssigneeId == assigneeId);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(task => task.DueDate.HasValue)
+            .ThenBy(task => task.DueDate)
+            .ThenBy(task => task.Title)
+            .Skip(skip)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
     }
 }

@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<ITaskAccessPolicy, TaskAccessPolicy>();
         services.AddScoped<ITaskRepository, TaskRepository>();
         services.AddScoped<ICreateTaskService, CreateTaskService>();
+        services.AddScoped<IListTasksService, ListTasksService>();
 
         return services;
     }
