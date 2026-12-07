@@ -4,10 +4,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TaskManagement.Application.Auth;
 using TaskManagement.Application.Categories;
+using TaskManagement.Application.Tasks;
 using TaskManagement.Infrastructure.Auth;
 using TaskManagement.Infrastructure.Categories;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
+using TaskManagement.Infrastructure.Tasks;
 
 namespace TaskManagement.Infrastructure;
 
@@ -48,6 +50,9 @@ public static class DependencyInjection
         services.AddScoped<IUserDirectory, IdentityUserDirectory>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IAccountListService, AccountListService>();
+        services.AddScoped<ITaskAccessPolicy, TaskAccessPolicy>();
+        services.AddScoped<ITaskRepository, TaskRepository>();
+        services.AddScoped<ICreateTaskService, CreateTaskService>();
 
         return services;
     }
