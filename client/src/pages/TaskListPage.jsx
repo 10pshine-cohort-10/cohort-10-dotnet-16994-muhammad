@@ -100,9 +100,10 @@ function triggerDownload(blob, fileName) {
 }
 
 function TaskListPage() {
-  const { profile, status: profileStatus } = useProfile()
+  const { profile, status: profileStatus, error: profileError, logout } = useProfile()
   const isAdmin = profile?.role === 'Admin'
   const fileInputRef = useRef(null)
+  const listRequestIdRef = useRef(0)
 
   const [draftFilters, setDraftFilters] = useState(emptyFilters)
   const [appliedFilters, setAppliedFilters] = useState(emptyFilters)
@@ -168,6 +169,8 @@ function TaskListPage() {
 
   const loadList = useCallback(
     async ({ silent = false } = {}) => {
+      const requestId = ++listRequestIdRef.current
+
       if (!silent) {
         setListStatus('loading')
         setListError('')
@@ -175,18 +178,36 @@ function TaskListPage() {
 
       try {
         const result = await listTasks(buildQuery(appliedFilters, page))
+        if (requestId !== listRequestIdRef.current) {
+          return
+        }
+
+        const nextTotal = result?.totalCount ?? 0
+        const nextPageSize = result?.pageSize ?? 20
+        const lastPage = Math.max(1, Math.ceil(nextTotal / nextPageSize) || 1)
+
+        setTotalCount(nextTotal)
+        setPageSize(nextPageSize)
+
+        if (page > lastPage) {
+          setPage(lastPage)
+          setListStatus('ready')
+          setListError('')
+          return
+        }
+
         setItems(Array.isArray(result?.items) ? result.items : [])
-        setTotalCount(result?.totalCount ?? 0)
-        setPageSize(result?.pageSize ?? 20)
         setListStatus('ready')
         setListError('')
       } catch (err) {
+        if (requestId !== listRequestIdRef.current) {
+          return
+        }
+
         if (silent) {
           return
         }
 
-        setItems([])
-        setTotalCount(0)
         setListError(
           err instanceof ApiError ? err.message : 'Unable to load tasks.',
         )
@@ -298,6 +319,33 @@ function TaskListPage() {
     } finally {
       setIsImporting(false)
     }
+  }
+
+  if (profileStatus === 'error') {
+    return (
+      <section className="task-list" aria-live="polite">
+        <p className="task-list__eyebrow">Tasks</p>
+        <p className="task-list__banner task-list__banner--error" role="alert">
+          {profileError || 'Could not load your profile.'}
+        </p>
+        <button
+          type="button"
+          className="task-list__btn task-list__btn--secondary"
+          onClick={logout}
+        >
+          Sign out
+        </button>
+      </section>
+    )
+  }
+
+  if (profileStatus !== 'ready') {
+    return (
+      <section className="task-list" aria-busy="true" aria-live="polite">
+        <p className="task-list__eyebrow">Tasks</p>
+        <p className="task-list__lede">Loading tasks…</p>
+      </section>
+    )
   }
 
   return (

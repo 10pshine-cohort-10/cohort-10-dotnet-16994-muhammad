@@ -37,7 +37,7 @@ function TaskFormPage() {
   const { taskId } = useParams()
   const isEdit = Boolean(taskId)
   const navigate = useNavigate()
-  const { profile, status: profileStatus } = useProfile()
+  const { profile, status: profileStatus, error: profileError, logout } = useProfile()
   const isAdmin = profile?.role === 'Admin'
 
   const [loadStatus, setLoadStatus] = useState('loading')
@@ -161,7 +161,21 @@ function TaskFormPage() {
     }
   }
 
-  if (loadStatus === 'loading') {
+  if (profileStatus === 'error') {
+    return (
+      <section className="task-form" aria-live="polite">
+        <p className="task-form__eyebrow">Task</p>
+        <p className="task-form__status task-form__status--error" role="alert">
+          {profileError || 'Could not load your profile.'}
+        </p>
+        <button type="button" className="task-form__btn" onClick={logout}>
+          Sign out
+        </button>
+      </section>
+    )
+  }
+
+  if (loadStatus === 'loading' || profileStatus !== 'ready') {
     return (
       <section className="task-form" aria-busy="true" aria-live="polite">
         <p className="task-form__eyebrow">Task</p>

@@ -18,7 +18,7 @@ export function useTaskChanged(onTaskChanged, enabled = true) {
 
     const connection = createTasksHubConnection()
 
-    const handleEvent = (payload) => {
+    const notify = (payload) => {
       try {
         handlerRef.current?.(payload)
       } catch {
@@ -26,7 +26,16 @@ export function useTaskChanged(onTaskChanged, enabled = true) {
       }
     }
 
+    const handleEvent = (payload) => {
+      notify(payload)
+    }
+
+    const handleReconnected = () => {
+      notify({ changeType: 'reconnected' })
+    }
+
     connection.on(TASK_CHANGED_EVENT, handleEvent)
+    connection.onreconnected(handleReconnected)
 
     startTasksHubConnection(connection).catch(() => {
       // Connection failures are non-fatal; pages keep their last successful load.
@@ -34,6 +43,7 @@ export function useTaskChanged(onTaskChanged, enabled = true) {
 
     return () => {
       connection.off(TASK_CHANGED_EVENT, handleEvent)
+      connection.onreconnected(() => {})
       stopTasksHubConnection(connection).catch(() => {
         // Ignore stop errors during unmount.
       })

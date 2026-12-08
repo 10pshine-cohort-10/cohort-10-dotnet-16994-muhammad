@@ -1,5 +1,5 @@
 import { API_BASE_URL } from './config.js'
-import { getAccessToken } from '../auth/tokenStorage.js'
+import { clearAccessToken, getAccessToken } from '../auth/tokenStorage.js'
 
 export class ApiError extends Error {
   constructor(status, title, detail, errors = null) {
@@ -24,6 +24,25 @@ function firstValidationMessage(errors) {
   }
 
   return null
+}
+
+function redirectToLoginIfNeeded() {
+  const path = window.location.pathname
+  if (path.startsWith('/login') || path.startsWith('/signup')) {
+    return
+  }
+
+  window.location.assign('/login')
+}
+
+function handleUnauthorized() {
+  if (!getAccessToken()) {
+    redirectToLoginIfNeeded()
+    return
+  }
+
+  clearAccessToken()
+  redirectToLoginIfNeeded()
 }
 
 function buildHeaders(options = {}) {
@@ -51,6 +70,20 @@ async function readErrorPayload(response) {
   }
 }
 
+function throwApiError(status, payload) {
+  if (status === 401) {
+    handleUnauthorized()
+  }
+
+  const errors = payload?.errors ?? null
+  const detail =
+    firstValidationMessage(errors) ??
+    payload?.detail ??
+    'Request failed'
+
+  throw new ApiError(status, payload?.title, detail, errors)
+}
+
 export async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
@@ -66,18 +99,7 @@ export async function apiRequest(path, options = {}) {
   const payload = isJson ? await response.json() : null
 
   if (!response.ok) {
-    const errors = payload?.errors ?? null
-    const detail =
-      firstValidationMessage(errors) ??
-      payload?.detail ??
-      'Request failed'
-
-    throw new ApiError(
-      response.status,
-      payload?.title,
-      detail,
-      errors,
-    )
+    throwApiError(response.status, payload)
   }
 
   return payload
@@ -97,18 +119,7 @@ export async function apiDownload(path, options = {}) {
 
   if (!response.ok) {
     const payload = await readErrorPayload(response)
-    const errors = payload?.errors ?? null
-    const detail =
-      firstValidationMessage(errors) ??
-      payload?.detail ??
-      'Request failed'
-
-    throw new ApiError(
-      response.status,
-      payload?.title,
-      detail,
-      errors,
-    )
+    throwApiError(response.status, payload)
   }
 
   const blob = await response.blob()

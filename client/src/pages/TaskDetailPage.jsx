@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { deleteTask, getTask } from '../api/tasks.js'
 import { listCategories } from '../api/categories.js'
@@ -6,6 +6,7 @@ import { listAccounts } from '../api/users.js'
 import { ApiError } from '../api/http.js'
 import { useProfile } from '../auth/useProfile.js'
 import { formatDueDate } from '../lib/dueDate.js'
+import { useTaskChanged } from '../realtime/useTaskChanged.js'
 import './TaskDetailPage.css'
 
 const STATUS_LABELS = {
@@ -24,6 +25,9 @@ function TaskDetailPage() {
   const { taskId } = useParams()
   const navigate = useNavigate()
   const { profile } = useProfile()
+  const detailRequestIdRef = useRef(0)
+  const taskIdRef = useRef(taskId)
+  taskIdRef.current = taskId
 
   const [task, setTask] = useState(null)
   const [categoryName, setCategoryName] = useState('')
@@ -35,7 +39,7 @@ function TaskDetailPage() {
   const [deleteError, setDeleteError] = useState('')
 
   useEffect(() => {
-    let cancelled = false
+    const requestId = ++detailRequestIdRef.current
 
     async function load() {
       setStatus('loading')
@@ -49,7 +53,7 @@ function TaskDetailPage() {
           listCategories(),
         ])
 
-        if (cancelled) {
+        if (requestId !== detailRequestIdRef.current) {
           return
         }
 
@@ -63,7 +67,7 @@ function TaskDetailPage() {
         } else if (profile?.role === 'Admin') {
           try {
             const accounts = await listAccounts()
-            if (!cancelled) {
+            if (requestId === detailRequestIdRef.current) {
               const account = Array.isArray(accounts)
                 ? accounts.find((item) => item.id === taskResult.assigneeId)
                 : null
@@ -74,7 +78,7 @@ function TaskDetailPage() {
           }
         }
 
-        if (cancelled) {
+        if (requestId !== detailRequestIdRef.current) {
           return
         }
 
@@ -83,7 +87,7 @@ function TaskDetailPage() {
         setAssigneeName(assigneeLabel)
         setStatus('ready')
       } catch (err) {
-        if (cancelled) {
+        if (requestId !== detailRequestIdRef.current) {
           return
         }
 
@@ -101,9 +105,65 @@ function TaskDetailPage() {
     load()
 
     return () => {
-      cancelled = true
+      detailRequestIdRef.current += 1
     }
   }, [taskId, profile?.id, profile?.displayName, profile?.role])
+
+  useTaskChanged((payload) => {
+    if (!payload) {
+      return
+    }
+
+    const changeType = payload.changeType ?? payload.ChangeType
+    const activeTaskId = taskIdRef.current
+
+    if (changeType === 'reconnected') {
+      const requestId = ++detailRequestIdRef.current
+      const requestedTaskId = activeTaskId
+
+      getTask(requestedTaskId)
+        .then((taskResult) => {
+          if (
+            requestId !== detailRequestIdRef.current ||
+            String(taskIdRef.current) !== String(requestedTaskId)
+          ) {
+            return
+          }
+
+          setTask(taskResult)
+          setStatus('ready')
+        })
+        .catch((err) => {
+          if (
+            requestId !== detailRequestIdRef.current ||
+            String(taskIdRef.current) !== String(requestedTaskId)
+          ) {
+            return
+          }
+
+          if (err instanceof ApiError && err.status === 404) {
+            navigate('/app/tasks', { replace: true })
+          }
+        })
+      return
+    }
+
+    const eventTaskId = payload.taskId ?? payload.TaskId
+    if (!eventTaskId || String(eventTaskId) !== String(activeTaskId)) {
+      return
+    }
+
+    if (changeType === 'removed') {
+      navigate('/app/tasks', { replace: true })
+      return
+    }
+
+    const nextTask = payload.task ?? payload.Task
+    if (nextTask) {
+      setTask(nextTask)
+      setStatus('ready')
+    }
+  }, Boolean(taskId))
 
   async function handleDelete() {
     setIsDeleting(true)
