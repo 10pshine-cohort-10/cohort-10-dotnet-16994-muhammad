@@ -27,9 +27,17 @@ public sealed class ImportTasksService(
         var isAdmin = currentUserAccessor.IsInRole(RoleNames.Admin);
 
         string csv;
-        using (var reader = new StreamReader(csvStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: true))
+        try
         {
-            csv = await reader.ReadToEndAsync(cancellationToken);
+            csv = await ReadUtf8LimitedAsync(csvStream, TaskCsvLimits.MaxImportBytes, cancellationToken);
+        }
+        catch (InvalidDataException)
+        {
+            logger.LogInformation("Task CSV import failed for {UserId}: file too large", creatorId);
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["File"] = [$"CSV file must be {TaskCsvLimits.MaxImportBytes / (1024 * 1024)} MB or smaller."]
+            });
         }
 
         if (string.IsNullOrWhiteSpace(csv))
@@ -89,14 +97,17 @@ public sealed class ImportTasksService(
             category => category.Id,
             StringComparer.OrdinalIgnoreCase);
 
-        var accounts = await userDirectory.ListAccountsAsync(cancellationToken);
-        var accountByEmail = accounts.ToDictionary(
-            account => account.Email,
-            account => account,
-            StringComparer.OrdinalIgnoreCase);
-
+        Dictionary<string, AccountSummary>? accountByEmail = null;
         string? callerEmail = null;
-        if (!isAdmin)
+        if (isAdmin)
+        {
+            var accounts = await userDirectory.ListAccountsAsync(cancellationToken);
+            accountByEmail = accounts.ToDictionary(
+                account => account.Email,
+                account => account,
+                StringComparer.OrdinalIgnoreCase);
+        }
+        else
         {
             var profile = await userDirectory.GetByIdAsync(creatorId, cancellationToken)
                 ?? throw new UnauthorizedException();
@@ -186,14 +197,22 @@ public sealed class ImportTasksService(
             {
                 rowErrors.Add("Assignee email is required.");
             }
-            else if (!accountByEmail.TryGetValue(assigneeEmail, out var account))
+            else if (!isAdmin)
+            {
+                if (!string.Equals(assigneeEmail, callerEmail, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Same message for unknown emails and other users — no account enumeration.
+                    rowErrors.Add("You can only import tasks assigned to your own email.");
+                }
+                else
+                {
+                    assigneeId = creatorId;
+                }
+            }
+            else if (accountByEmail is null ||
+                     !accountByEmail.TryGetValue(assigneeEmail, out var account))
             {
                 rowErrors.Add("Assignee email was not found.");
-            }
-            else if (!isAdmin &&
-                     !string.Equals(account.Email, callerEmail, StringComparison.OrdinalIgnoreCase))
-            {
-                rowErrors.Add("You can only import tasks assigned to your own email.");
             }
             else
             {
@@ -259,5 +278,40 @@ public sealed class ImportTasksService(
             pending.Count);
 
         return new ImportTasksResult(pending.Count);
+    }
+
+    private static async Task<string> ReadUtf8LimitedAsync(
+        Stream stream,
+        int maxBytes,
+        CancellationToken cancellationToken)
+    {
+        await using var limited = new MemoryStream();
+        var buffer = new byte[8192];
+        var total = 0;
+
+        while (true)
+        {
+            var read = await stream.ReadAsync(buffer.AsMemory(0, buffer.Length), cancellationToken);
+            if (read == 0)
+            {
+                break;
+            }
+
+            total += read;
+            if (total > maxBytes)
+            {
+                throw new InvalidDataException("CSV exceeds size limit.");
+            }
+
+            await limited.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+        }
+
+        limited.Position = 0;
+        using var reader = new StreamReader(
+            limited,
+            Encoding.UTF8,
+            detectEncodingFromByteOrderMarks: true,
+            leaveOpen: true);
+        return await reader.ReadToEndAsync(cancellationToken);
     }
 }

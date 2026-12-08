@@ -12,11 +12,25 @@ public sealed class GlobalExceptionHandler(
         Exception exception,
         CancellationToken cancellationToken)
     {
-        logger.LogError(exception, "Unhandled exception for {Method} {Path}",
-            httpContext.Request.Method,
-            httpContext.Request.Path);
-
         var mapping = ExceptionMapper.Map(exception);
+
+        if (mapping.StatusCode >= 500)
+        {
+            logger.LogError(
+                exception,
+                "Unhandled exception for {Method} {Path}",
+                httpContext.Request.Method,
+                httpContext.Request.Path);
+        }
+        else
+        {
+            logger.LogInformation(
+                exception,
+                "Handled {StatusCode} for {Method} {Path}",
+                mapping.StatusCode,
+                httpContext.Request.Method,
+                httpContext.Request.Path);
+        }
 
         var problem = new ProblemDetails
         {

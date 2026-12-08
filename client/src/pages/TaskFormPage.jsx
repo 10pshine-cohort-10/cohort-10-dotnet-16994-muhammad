@@ -5,6 +5,7 @@ import { listCategories } from '../api/categories.js'
 import { listAccounts } from '../api/users.js'
 import { ApiError } from '../api/http.js'
 import { useProfile } from '../auth/useProfile.js'
+import { toDateInputValue } from '../lib/dueDate.js'
 import './TaskFormPage.css'
 
 const STATUS_OPTIONS = [
@@ -19,21 +20,6 @@ const PRIORITY_OPTIONS = [
   { value: 2, label: 'High' },
 ]
 
-function toDateInputValue(value) {
-  if (!value) {
-    return ''
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
 
 function emptyForm(assigneeId = '') {
   return {

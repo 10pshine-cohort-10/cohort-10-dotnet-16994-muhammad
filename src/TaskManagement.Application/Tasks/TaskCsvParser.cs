@@ -28,7 +28,7 @@ public static class TaskCsvParser
                 if (current.Length > 0 || fields.Count > 0)
                 {
                     fields.Add(current.ToString());
-                    rows.Add(fields.ToArray());
+                    AddRowIfNotBlank(rows, fields);
                 }
 
                 break;
@@ -71,7 +71,7 @@ public static class TaskCsvParser
                     break;
                 case '\n':
                     fields.Add(current.ToString());
-                    rows.Add(fields.ToArray());
+                    AddRowIfNotBlank(rows, fields);
                     fields = [];
                     current.Clear();
                     break;
@@ -82,6 +82,16 @@ public static class TaskCsvParser
         }
 
         return rows;
+    }
+
+    private static void AddRowIfNotBlank(List<string[]> rows, List<string> fields)
+    {
+        if (fields.All(string.IsNullOrWhiteSpace))
+        {
+            return;
+        }
+
+        rows.Add(fields.ToArray());
     }
 
     public static bool TryParseStatus(string value, out DomainTaskStatus status)

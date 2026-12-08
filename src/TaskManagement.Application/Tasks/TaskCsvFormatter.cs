@@ -41,6 +41,11 @@ public static class TaskCsvFormatter
     public static string Escape(string? value)
     {
         var text = value ?? string.Empty;
+        if (text.Length > 0 && IsFormulaDangerous(text[0]))
+        {
+            text = "'" + text;
+        }
+
         if (text.Contains('"') || text.Contains(',') || text.Contains('\r') || text.Contains('\n'))
         {
             return $"\"{text.Replace("\"", "\"\"")}\"";
@@ -48,6 +53,9 @@ public static class TaskCsvFormatter
 
         return text;
     }
+
+    private static bool IsFormulaDangerous(char first) =>
+        first is '=' or '+' or '-' or '@' or '\t' or '\r';
 
     public static string Build(
         IEnumerable<TaskItem> tasks,

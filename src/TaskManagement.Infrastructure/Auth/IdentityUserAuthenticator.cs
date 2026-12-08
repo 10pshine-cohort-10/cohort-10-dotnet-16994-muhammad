@@ -18,11 +18,19 @@ public sealed class IdentityUserAuthenticator(
             return null;
         }
 
-        var valid = await userManager.CheckPasswordAsync(user, password);
-        if (!valid)
+        if (await userManager.IsLockedOutAsync(user))
         {
             return null;
         }
+
+        var valid = await userManager.CheckPasswordAsync(user, password);
+        if (!valid)
+        {
+            await userManager.AccessFailedAsync(user);
+            return null;
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
 
         var roles = await userManager.GetRolesAsync(user);
         return new AuthenticatedUser(

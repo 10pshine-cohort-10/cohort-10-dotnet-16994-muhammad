@@ -160,7 +160,63 @@ public class ImportTasksServiceTests
         Assert.Contains(
             ex.Errors["Row1"],
             message => message.Contains("own email", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(
+            ex.Errors["Row1"],
+            message => message.Contains("not found", StringComparison.OrdinalIgnoreCase));
         Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task Import_hides_unknown_assignee_from_non_admin()
+    {
+        var userId = Guid.NewGuid();
+        var repository = new FakeTaskRepository([]);
+        var service = CreateService(
+            userId,
+            isAdmin: false,
+            repository,
+            profiles: [new UserProfile(userId, "Me", "me@anjaam.test", RoleNames.User)],
+            accounts: [new AccountSummary(userId, "Me", "me@anjaam.test", RoleNames.User)]);
+
+        var csv = $"""
+            {TaskCsvFormatter.Header}
+            Ghost,,Pending,Low,Work,,nobody@anjaam.test
+            """;
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
+            service.ImportAsync(ToStream(csv)));
+
+        Assert.Contains(
+            ex.Errors["Row1"],
+            message => message.Contains("own email", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(
+            ex.Errors["Row1"],
+            message => message.Contains("not found", StringComparison.OrdinalIgnoreCase));
+        Assert.Empty(repository.Items);
+    }
+
+    [Fact]
+    public async Task Import_ignores_blank_trailing_rows()
+    {
+        var userId = Guid.NewGuid();
+        var repository = new FakeTaskRepository([]);
+        var service = CreateService(
+            userId,
+            isAdmin: false,
+            repository,
+            profiles: [new UserProfile(userId, "Me", "me@anjaam.test", RoleNames.User)],
+            accounts: [new AccountSummary(userId, "Me", "me@anjaam.test", RoleNames.User)]);
+
+        var csv = $"""
+            {TaskCsvFormatter.Header}
+            One,,Pending,Low,Work,,me@anjaam.test
+
+            """;
+
+        var result = await service.ImportAsync(ToStream(csv));
+
+        Assert.Equal(1, result.ImportedCount);
+        Assert.Single(repository.Items);
     }
 
     [Fact]

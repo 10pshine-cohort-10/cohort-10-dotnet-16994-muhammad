@@ -8,8 +8,6 @@ public sealed class LoginUserService(
     ITokenIssuer tokenIssuer,
     ILogger<LoginUserService> logger) : ILoginUserService
 {
-    public const int AccessTokenLifetimeSeconds = 3600;
-
     public async Task<LoginUserResult> LoginAsync(
         LoginUserRequest request,
         CancellationToken cancellationToken = default)
@@ -33,12 +31,15 @@ public sealed class LoginUserService(
         }
 
         var token = tokenIssuer.CreateAccessToken(user);
+        var expiresInSeconds = (int)Math.Max(
+            0,
+            Math.Round((token.ExpiresAt - DateTimeOffset.UtcNow).TotalSeconds));
 
         logger.LogInformation(
             "User logged in {UserId} {Email}",
             user.Id,
             user.Email);
 
-        return new LoginUserResult(token.Value, AccessTokenLifetimeSeconds);
+        return new LoginUserResult(token.Value, expiresInSeconds);
     }
 }

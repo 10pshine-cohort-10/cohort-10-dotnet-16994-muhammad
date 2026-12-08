@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskManagement.Application.Categories;
 
 namespace TaskManagement.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/categories")]
 public sealed class CategoriesController(ICategoryReadService categoryReadService) : ControllerBase
 {

@@ -87,6 +87,18 @@ public sealed class TasksController(
             });
         }
 
+        if (file.Length > TaskCsvLimits.MaxImportBytes)
+        {
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                ["File"] = [$"CSV file must be {TaskCsvLimits.MaxImportBytes / (1024 * 1024)} MB or smaller."]
+            })
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Bad Request"
+            });
+        }
+
         await using var stream = file.OpenReadStream();
         var result = await importTasksService.ImportAsync(stream, cancellationToken);
         return Ok(result);

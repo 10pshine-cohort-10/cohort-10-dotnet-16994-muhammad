@@ -6,6 +6,7 @@ import { listAccounts } from '../api/users.js'
 import { ApiError } from '../api/http.js'
 import { useProfile } from '../auth/useProfile.js'
 import { useTaskChanged } from '../realtime/useTaskChanged.js'
+import { formatDueDate } from '../lib/dueDate.js'
 import './TaskListPage.css'
 
 const STATUS_OPTIONS = [
@@ -50,23 +51,6 @@ function emptyFilters() {
     dueDateTo: '',
     assigneeId: '',
   }
-}
-
-function formatDueDate(value) {
-  if (!value) {
-    return '—'
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return '—'
-  }
-
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
 }
 
 function toIsoDateStart(value) {

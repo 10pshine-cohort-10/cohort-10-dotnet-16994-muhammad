@@ -5,6 +5,7 @@ import { listCategories } from '../api/categories.js'
 import { listAccounts } from '../api/users.js'
 import { ApiError } from '../api/http.js'
 import { useProfile } from '../auth/useProfile.js'
+import { formatDueDate } from '../lib/dueDate.js'
 import './TaskDetailPage.css'
 
 const STATUS_LABELS = {
@@ -17,23 +18,6 @@ const PRIORITY_LABELS = {
   0: 'Low',
   1: 'Medium',
   2: 'High',
-}
-
-function formatDueDate(value) {
-  if (!value) {
-    return '—'
-  }
-
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) {
-    return '—'
-  }
-
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(date)
 }
 
 function TaskDetailPage() {

@@ -25,7 +25,7 @@ public class LoginUserServiceTests
             new LoginUserRequest("ada@anjaam.test", "Passw0rd!"));
 
         Assert.Equal("test-token", result.AccessToken);
-        Assert.Equal(LoginUserService.AccessTokenLifetimeSeconds, result.ExpiresInSeconds);
+        Assert.InRange(result.ExpiresInSeconds, 3590, 3600);
         Assert.Equal("ada@anjaam.test", authenticator.LastEmail);
         Assert.NotNull(issuer.LastUser);
     }

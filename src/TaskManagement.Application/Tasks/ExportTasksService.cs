@@ -37,12 +37,23 @@ public sealed class ExportTasksService(
             query.DueDateFrom,
             query.DueDateTo);
 
-        var (items, _) = await taskRepository.ListVisibleAsync(
+        var (items, totalCount) = await taskRepository.ListVisibleAsync(
             visibilityAssigneeId,
             filters,
             skip: 0,
-            take: int.MaxValue,
+            take: TaskCsvLimits.MaxExportRows + 1,
             cancellationToken);
+
+        if (totalCount > TaskCsvLimits.MaxExportRows || items.Count > TaskCsvLimits.MaxExportRows)
+        {
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["Export"] =
+                [
+                    $"Export is limited to {TaskCsvLimits.MaxExportRows} tasks. Narrow the filters and try again."
+                ]
+            });
+        }
 
         var categories = await categoryReadService.GetAllAsync(cancellationToken);
         var categoryNames = categories.ToDictionary(category => category.Id, category => category.Name);
