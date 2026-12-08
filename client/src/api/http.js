@@ -26,16 +26,35 @@ function firstValidationMessage(errors) {
   return null
 }
 
-export async function apiRequest(path, options = {}) {
+function buildHeaders(options = {}) {
   const token = getAccessToken()
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+
+  return {
+    Accept: 'application/json',
+    ...(options.body && !isFormData ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...options.headers,
+  }
+}
+
+async function readErrorPayload(response) {
+  const contentType = response.headers.get('content-type') ?? ''
+  if (!contentType.includes('application/json')) {
+    return null
+  }
+
+  try {
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
+export async function apiRequest(path, options = {}) {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
-    headers: {
-      Accept: 'application/json',
-      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
+    headers: buildHeaders(options),
   })
 
   if (response.status === 204) {
@@ -62,4 +81,42 @@ export async function apiRequest(path, options = {}) {
   }
 
   return payload
+}
+
+export async function apiDownload(path, options = {}) {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: buildHeaders({
+      ...options,
+      headers: {
+        Accept: 'text/csv,*/*',
+        ...options.headers,
+      },
+    }),
+  })
+
+  if (!response.ok) {
+    const payload = await readErrorPayload(response)
+    const errors = payload?.errors ?? null
+    const detail =
+      firstValidationMessage(errors) ??
+      payload?.detail ??
+      'Request failed'
+
+    throw new ApiError(
+      response.status,
+      payload?.title,
+      detail,
+      errors,
+    )
+  }
+
+  const blob = await response.blob()
+  const disposition = response.headers.get('content-disposition') ?? ''
+  const match = /filename\*?=(?:UTF-8''|")?([^\";]+)/i.exec(disposition)
+  const fileName = match
+    ? decodeURIComponent(match[1].replace(/"/g, '').trim())
+    : 'tasks.csv'
+
+  return { blob, fileName }
 }
