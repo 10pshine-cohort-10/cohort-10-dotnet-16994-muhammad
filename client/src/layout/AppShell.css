@@ -36,7 +36,7 @@
   align-items: center;
   gap: 0.65rem;
   padding: 0.7rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--anjaam-radius-control);
   color: color-mix(in srgb, var(--anjaam-forest) 70%, transparent);
   font-size: 0.95rem;
   font-weight: 500;
@@ -84,8 +84,8 @@
   min-height: 0;
   padding: 1.5rem;
   border: 1px solid var(--anjaam-stone);
-  border-radius: 16px;
-  background: color-mix(in srgb, #ffffff 70%, var(--anjaam-cream));
+  border-radius: var(--anjaam-radius-surface);
+  background: var(--anjaam-surface);
 }
 
 @media (min-width: 900px) {
