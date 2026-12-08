@@ -105,6 +105,15 @@ dotnet test tests/TaskManagement.IntegrationTests/TaskManagement.IntegrationTest
 
 There is no separate frontend unit-test suite; use `npm run build` in `client` to verify the client compiles.
 
+Client end-to-end tests use Playwright (Chromium, Firefox, WebKit). With the API on `http://localhost:5083` and Vite on `http://localhost:5173`:
+
+```powershell
+cd client
+npm run test:e2e
+```
+
+First-time browser install: `npx playwright install`. Optional env: `PLAYWRIGHT_BASE_URL`, `PLAYWRIGHT_API_BASE_URL`.
+
 ## SonarQube
 
 Scanner config for C# and JavaScript is in `SonarQube.Analysis.xml`. Status and how to run a live scan: [docs/sonar-status.md](docs/sonar-status.md).
