@@ -330,7 +330,7 @@ function TaskListPage() {
         </p>
         <button
           type="button"
-          className="task-list__btn task-list__btn--secondary"
+          className="anjaam-btn anjaam-btn--secondary"
           onClick={logout}
         >
           Sign out

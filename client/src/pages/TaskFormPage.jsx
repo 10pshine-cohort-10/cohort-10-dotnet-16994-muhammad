@@ -168,7 +168,7 @@ function TaskFormPage() {
         <p className="task-form__status task-form__status--error" role="alert">
           {profileError || 'Could not load your profile.'}
         </p>
-        <button type="button" className="task-form__btn" onClick={logout}>
+        <button type="button" className="anjaam-btn anjaam-btn--primary" onClick={logout}>
           Sign out
         </button>
       </section>

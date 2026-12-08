@@ -18,17 +18,17 @@
   margin: 0 0 1.75rem;
   font-size: 1.05rem;
   font-weight: 500;
-  color: color-mix(in srgb, var(--anjaam-forest) 78%, transparent);
+  color: var(--anjaam-text-soft);
 }
 
 .dashboard-page__status {
   margin: 0;
   font-size: 0.98rem;
-  color: color-mix(in srgb, var(--anjaam-forest) 70%, transparent);
+  color: var(--anjaam-text-muted);
 }
 
 .dashboard-page__status--error {
-  color: var(--anjaam-terracotta);
+  color: var(--anjaam-error-text);
 }
 
 .dashboard-page__meters {

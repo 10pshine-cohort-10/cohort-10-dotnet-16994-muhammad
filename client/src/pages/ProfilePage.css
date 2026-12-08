@@ -31,7 +31,7 @@
 
 .profile-page__row {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 1rem;
   align-items: center;
   padding: 0.95rem 0;
@@ -49,7 +49,7 @@
   margin: 0;
   font-size: 0.98rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--anjaam-forest) 78%, transparent);
+  color: var(--anjaam-text-soft);
   overflow-wrap: anywhere;
 }
 
@@ -66,9 +66,10 @@
 
 .profile-page__logout {
   margin: 0;
+  min-height: var(--anjaam-control-min-height);
   padding: 0.8rem 1.35rem;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid var(--anjaam-forest);
+  border-radius: var(--anjaam-radius-control);
   background: var(--anjaam-forest);
   color: var(--anjaam-cream);
   font: inherit;
@@ -83,18 +84,18 @@
 }
 
 .profile-page__logout:focus-visible {
-  outline: 2px solid var(--anjaam-terracotta);
+  outline: var(--anjaam-focus-ring);
   outline-offset: 3px;
 }
 
 .profile-page__status {
   margin: 0;
-  color: color-mix(in srgb, var(--anjaam-forest) 65%, transparent);
+  color: var(--anjaam-text-muted);
   font-size: 0.98rem;
 }
 
 .profile-page__status--error {
-  color: #8a3424;
+  color: var(--anjaam-error-text);
 }
 
 @media (max-width: 480px) {

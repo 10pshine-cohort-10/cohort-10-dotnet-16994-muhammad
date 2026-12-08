@@ -56,7 +56,7 @@
   margin: 0;
   font-size: 0.98rem;
   font-weight: 400;
-  color: color-mix(in srgb, var(--anjaam-forest) 78%, transparent);
+  color: var(--anjaam-text-soft);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
@@ -72,8 +72,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--anjaam-control-min-height);
   padding: 0.8rem 1.35rem;
-  border-radius: 8px;
+  border-radius: var(--anjaam-radius-control);
   background: var(--anjaam-forest);
   color: var(--anjaam-cream);
   font-size: 0.98rem;
@@ -87,7 +88,7 @@
 }
 
 .task-detail__edit:focus-visible {
-  outline: 2px solid var(--anjaam-terracotta);
+  outline: var(--anjaam-focus-ring);
   outline-offset: 3px;
 }
 
@@ -95,8 +96,9 @@
 .task-detail__cancel,
 .task-detail__delete-confirm {
   margin: 0;
+  min-height: var(--anjaam-control-min-height);
   padding: 0.75rem 1.2rem;
-  border-radius: 8px;
+  border-radius: var(--anjaam-radius-control);
   font: inherit;
   font-size: 0.98rem;
   font-weight: 600;
@@ -128,7 +130,7 @@
 .task-detail__delete:focus-visible,
 .task-detail__cancel:focus-visible,
 .task-detail__delete-confirm:focus-visible {
-  outline: 2px solid var(--anjaam-terracotta);
+  outline: var(--anjaam-focus-ring);
   outline-offset: 3px;
 }
 
@@ -155,12 +157,12 @@
 
 .task-detail__status {
   margin: 0;
-  color: color-mix(in srgb, var(--anjaam-forest) 65%, transparent);
+  color: var(--anjaam-text-muted);
   font-size: 0.98rem;
 }
 
 .task-detail__status--error {
-  color: #8a3424;
+  color: var(--anjaam-error-text);
 }
 
 .task-detail__back {
