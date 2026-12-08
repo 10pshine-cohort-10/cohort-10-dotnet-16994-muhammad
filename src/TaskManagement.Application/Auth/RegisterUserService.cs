@@ -7,6 +7,8 @@ public sealed class RegisterUserService(
     IUserAccountWriter userAccountWriter,
     ILogger<RegisterUserService> logger) : IRegisterUserService
 {
+    public const int MaxFullNameLength = 200;
+
     public async Task<RegisterUserResult> RegisterAsync(
         RegisterUserRequest request,
         CancellationToken cancellationToken = default)
@@ -20,6 +22,10 @@ public sealed class RegisterUserService(
         if (string.IsNullOrWhiteSpace(fullName))
         {
             errors["FullName"] = ["Full name is required."];
+        }
+        else if (fullName.Length > MaxFullNameLength)
+        {
+            errors["FullName"] = [$"Full name must be {MaxFullNameLength} characters or fewer."];
         }
 
         if (string.IsNullOrWhiteSpace(email))

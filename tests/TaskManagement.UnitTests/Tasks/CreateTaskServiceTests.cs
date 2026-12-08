@@ -72,6 +72,21 @@ public class CreateTaskServiceTests
     }
 
     [Fact]
+    public async Task Create_rejects_unknown_assignee_as_forbidden_for_non_admin()
+    {
+        var userId = Guid.NewGuid();
+        var unknownId = Guid.NewGuid();
+        var service = CreateService(
+            userId,
+            isAdmin: false,
+            new FakeTaskRepository(),
+            knownUsers: [new UserProfile(userId, "Self", "self@anjaam.test", RoleNames.User)]);
+
+        await Assert.ThrowsAsync<ForbiddenException>(() =>
+            service.CreateAsync(new CreateTaskRequest("Ghost", WorkCategoryId, unknownId)));
+    }
+
+    [Fact]
     public async Task Create_allows_admin_to_assign_another_account()
     {
         var adminId = Guid.NewGuid();

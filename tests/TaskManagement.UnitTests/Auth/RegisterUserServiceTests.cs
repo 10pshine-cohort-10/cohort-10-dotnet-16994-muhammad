@@ -61,6 +61,20 @@ public class RegisterUserServiceTests
         Assert.True(exception.Errors.ContainsKey("Email"));
     }
 
+    [Fact]
+    public async Task Register_rejects_oversized_full_name()
+    {
+        var service = new RegisterUserService(
+            new FakeUserAccountWriter(),
+            NullLogger<RegisterUserService>.Instance);
+        var oversized = new string('A', RegisterUserService.MaxFullNameLength + 1);
+
+        var exception = await Assert.ThrowsAsync<ValidationException>(() =>
+            service.RegisterAsync(new RegisterUserRequest(oversized, "ada@anjaam.test", "Passw0rd!")));
+
+        Assert.True(exception.Errors.ContainsKey("FullName"));
+    }
+
     private sealed class FakeUserAccountWriter : IUserAccountWriter
     {
         public List<UserAccount> Existing { get; } = [];

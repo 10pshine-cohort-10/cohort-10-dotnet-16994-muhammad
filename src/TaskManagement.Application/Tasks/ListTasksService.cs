@@ -23,6 +23,20 @@ public sealed class ListTasksService(
             throw new ForbiddenException();
         }
 
+        if (query.Page > 1)
+        {
+            // Reject pages that would overflow skip arithmetic or exceed int Skip bounds.
+            var maxPage = (int.MaxValue / PageSize) + 1;
+            if (query.Page > maxPage ||
+                (long)(query.Page - 1) * PageSize > int.MaxValue)
+            {
+                throw new ValidationException(new Dictionary<string, string[]>
+                {
+                    ["Page"] = ["Page is out of range."]
+                });
+            }
+        }
+
         var safePage = query.Page < 1 ? 1 : query.Page;
         var skip = (safePage - 1) * PageSize;
 

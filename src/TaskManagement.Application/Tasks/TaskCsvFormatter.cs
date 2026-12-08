@@ -41,7 +41,8 @@ public static class TaskCsvFormatter
     public static string Escape(string? value)
     {
         var text = value ?? string.Empty;
-        if (text.Length > 0 && IsFormulaDangerous(text[0]))
+        var significant = text.TrimStart(' ', '\t', '\r', '\n', '\u00A0');
+        if (significant.Length > 0 && IsFormulaDangerous(significant[0]))
         {
             text = "'" + text;
         }
@@ -55,7 +56,7 @@ public static class TaskCsvFormatter
     }
 
     private static bool IsFormulaDangerous(char first) =>
-        first is '=' or '+' or '-' or '@' or '\t' or '\r';
+        first is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n';
 
     public static string Build(
         IEnumerable<TaskItem> tasks,

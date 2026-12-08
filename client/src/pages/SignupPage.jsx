@@ -60,6 +60,7 @@ function SignupPage() {
               placeholder="Full name"
               value={fullName}
               onChange={(event) => setFullName(event.target.value)}
+              maxLength={200}
               required
             />
           </label>

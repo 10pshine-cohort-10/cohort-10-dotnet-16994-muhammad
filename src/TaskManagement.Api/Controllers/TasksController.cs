@@ -69,6 +69,8 @@ public sealed class TasksController(
 
     [HttpPost("import")]
     [Consumes("multipart/form-data")]
+    [RequestSizeLimit(TaskCsvLimits.MaxImportBytes + 64 * 1024)]
+    [RequestFormLimits(MultipartBodyLengthLimit = TaskCsvLimits.MaxImportBytes + 64 * 1024)]
     [ProducesResponseType(typeof(ImportTasksResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ImportTasksResult>> Import(

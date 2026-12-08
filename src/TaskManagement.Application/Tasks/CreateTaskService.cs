@@ -78,6 +78,12 @@ public sealed class CreateTaskService(
             });
         }
 
+        // Authorize before existence lookup so non-admins cannot enumerate user IDs (400 vs 403).
+        if (!taskAccessPolicy.CanAssignTo(request.AssigneeId))
+        {
+            throw new ForbiddenException();
+        }
+
         var assignee = await userDirectory.GetByIdAsync(request.AssigneeId, cancellationToken);
         if (assignee is null)
         {
@@ -85,11 +91,6 @@ public sealed class CreateTaskService(
             {
                 ["AssigneeId"] = ["Assignee was not found."]
             });
-        }
-
-        if (!taskAccessPolicy.CanAssignTo(request.AssigneeId))
-        {
-            throw new ForbiddenException();
         }
 
         var now = DateTime.UtcNow;

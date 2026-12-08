@@ -91,6 +91,22 @@ public sealed class ImportTasksService(
             });
         }
 
+        var dataRowCount = rows.Count - 1;
+        if (dataRowCount > TaskCsvLimits.MaxImportRows)
+        {
+            logger.LogInformation(
+                "Task CSV import failed for {UserId}: {DataRowCount} rows exceeds limit",
+                creatorId,
+                dataRowCount);
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                ["File"] =
+                [
+                    $"CSV import is limited to {TaskCsvLimits.MaxImportRows} data rows. Split the file and try again."
+                ]
+            });
+        }
+
         var categories = await categoryReadService.GetAllAsync(cancellationToken);
         var categoryByName = categories.ToDictionary(
             category => category.Name,

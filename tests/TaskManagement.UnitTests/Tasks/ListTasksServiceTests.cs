@@ -104,6 +104,20 @@ public class ListTasksServiceTests
     }
 
     [Fact]
+    public async Task List_rejects_page_that_would_overflow_skip()
+    {
+        var userId = Guid.NewGuid();
+        var service = new ListTasksService(
+            new FakeCurrentUser(userId, isAdmin: false),
+            new FakeTaskRepository([CreateTask("Only", userId, dueDate: null)]));
+
+        var ex = await Assert.ThrowsAsync<ValidationException>(() =>
+            service.ListAsync(new ListTasksQuery(Page: 107374184)));
+
+        Assert.Contains("Page", ex.Errors.Keys);
+    }
+
+    [Fact]
     public async Task List_throws_when_not_signed_in()
     {
         var service = new ListTasksService(
