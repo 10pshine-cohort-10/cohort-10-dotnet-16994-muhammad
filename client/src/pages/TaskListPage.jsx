@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { exportTasks, importTasks, listTasks } from '../api/tasks.js'
 import { listCategories } from '../api/categories.js'
 import { listAccounts } from '../api/users.js'
 import { ApiError } from '../api/http.js'
 import { useProfile } from '../auth/useProfile.js'
+import { useTaskChanged } from '../realtime/useTaskChanged.js'
 import './TaskListPage.css'
 
 const STATUS_OPTIONS = [
@@ -181,29 +182,22 @@ function TaskListPage() {
     }
   }, [profileStatus, isAdmin])
 
-  useEffect(() => {
-    if (profileStatus !== 'ready') {
-      return
-    }
-
-    let cancelled = false
-
-    async function loadList() {
-      setListStatus('loading')
-      setListError('')
+  const loadList = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) {
+        setListStatus('loading')
+        setListError('')
+      }
 
       try {
         const result = await listTasks(buildQuery(appliedFilters, page))
-        if (cancelled) {
-          return
-        }
-
         setItems(Array.isArray(result?.items) ? result.items : [])
         setTotalCount(result?.totalCount ?? 0)
         setPageSize(result?.pageSize ?? 20)
         setListStatus('ready')
+        setListError('')
       } catch (err) {
-        if (cancelled) {
+        if (silent) {
           return
         }
 
@@ -214,14 +208,39 @@ function TaskListPage() {
         )
         setListStatus('error')
       }
+    },
+    [appliedFilters, page],
+  )
+
+  useEffect(() => {
+    if (profileStatus !== 'ready') {
+      return
     }
 
-    loadList()
+    let cancelled = false
+
+    async function initialLoad() {
+      if (cancelled) {
+        return
+      }
+
+      await loadList({ silent: false })
+    }
+
+    initialLoad()
 
     return () => {
       cancelled = true
     }
-  }, [profileStatus, appliedFilters, page])
+  }, [profileStatus, loadList])
+
+  useTaskChanged(() => {
+    if (profileStatus !== 'ready') {
+      return
+    }
+
+    void loadList({ silent: true })
+  }, profileStatus === 'ready')
 
   const totalPages = Math.max(1, Math.ceil(totalCount / pageSize) || 1)
   const rangeStart = totalCount === 0 ? 0 : (page - 1) * pageSize + 1

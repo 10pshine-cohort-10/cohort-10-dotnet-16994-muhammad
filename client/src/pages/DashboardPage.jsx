@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { getTaskCounts } from '../api/tasks.js'
 import { ApiError } from '../api/http.js'
+import { useTaskChanged } from '../realtime/useTaskChanged.js'
 import './DashboardPage.css'
 
 function DashboardPage() {
@@ -8,27 +9,28 @@ function DashboardPage() {
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
 
-  useEffect(() => {
-    let cancelled = false
+  const applyCounts = useCallback((result) => {
+    setCounts({
+      pending: result.pending ?? 0,
+      inProgress: result.inProgress ?? 0,
+      completed: result.completed ?? 0,
+    })
+  }, [])
 
-    async function loadCounts() {
-      setStatus('loading')
-      setError('')
+  const loadCounts = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!silent) {
+        setStatus('loading')
+        setError('')
+      }
 
       try {
         const result = await getTaskCounts()
-        if (cancelled) {
-          return
-        }
-
-        setCounts({
-          pending: result.pending ?? 0,
-          inProgress: result.inProgress ?? 0,
-          completed: result.completed ?? 0,
-        })
+        applyCounts(result)
         setStatus('ready')
+        setError('')
       } catch (err) {
-        if (cancelled) {
+        if (silent) {
           return
         }
 
@@ -37,14 +39,31 @@ function DashboardPage() {
         setError(message)
         setStatus('error')
       }
+    },
+    [applyCounts],
+  )
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function initialLoad() {
+      if (cancelled) {
+        return
+      }
+
+      await loadCounts({ silent: false })
     }
 
-    loadCounts()
+    initialLoad()
 
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [loadCounts])
+
+  useTaskChanged(() => {
+    void loadCounts({ silent: true })
+  }, status === 'ready' || status === 'error')
 
   if (status === 'loading') {
     return (
