@@ -6,7 +6,9 @@ using Serilog;
 using TaskManagement.Api.Auth;
 using TaskManagement.Api.Errors;
 using TaskManagement.Api.Logging;
+using TaskManagement.Api.Realtime;
 using TaskManagement.Application.Auth;
+using TaskManagement.Application.Tasks;
 using TaskManagement.Infrastructure;
 using TaskManagement.Infrastructure.Identity;
 using TaskManagement.Infrastructure.Persistence;
@@ -35,6 +37,8 @@ try
     builder.Services.AddAnjaamJwtAuth(builder.Configuration);
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUserAccessor, HttpContextCurrentUserAccessor>();
+    builder.Services.AddScoped<ITaskChangePublisher, SignalRTaskChangePublisher>();
+    builder.Services.AddSignalR();
     builder.Services.AddControllers();
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -46,7 +50,8 @@ try
         options.AddPolicy("ViteDev", policy =>
             policy.WithOrigins("http://localhost:5173")
                 .AllowAnyHeader()
-                .AllowAnyMethod());
+                .AllowAnyMethod()
+                .AllowCredentials());
     });
 
     builder.Services.AddHealthChecks()
@@ -97,6 +102,7 @@ try
     });
 
     app.MapControllers();
+    app.MapHub<TasksHub>("/hubs/tasks");
 
     await app.RunAsync();
 }

@@ -18,7 +18,8 @@ public class CreateTaskServiceTests
     {
         var userId = Guid.NewGuid();
         var repository = new FakeTaskRepository();
-        var service = CreateService(userId, isAdmin: false, repository);
+        var publisher = new FakeTaskChangePublisher();
+        var service = CreateService(userId, isAdmin: false, repository, publisher: publisher);
 
         var result = await service.CreateAsync(new CreateTaskRequest(
             "Ship MVP",
@@ -30,6 +31,8 @@ public class CreateTaskServiceTests
         Assert.Equal(userId, result.CreatorId);
         Assert.Equal(userId, result.AssigneeId);
         Assert.Single(repository.Items);
+        Assert.Single(publisher.Upserts);
+        Assert.Equal(result.Id, publisher.Upserts[0].Id);
     }
 
     [Fact]
@@ -125,7 +128,8 @@ public class CreateTaskServiceTests
         Guid userId,
         bool isAdmin,
         FakeTaskRepository repository,
-        IReadOnlyList<UserProfile>? knownUsers = null)
+        IReadOnlyList<UserProfile>? knownUsers = null,
+        FakeTaskChangePublisher? publisher = null)
     {
         knownUsers ??=
         [
@@ -139,7 +143,25 @@ public class CreateTaskServiceTests
             new FakeDirectory(knownUsers),
             new FakeCategories([WorkCategoryId]),
             repository,
+            publisher ?? new FakeTaskChangePublisher(),
             NullLogger<CreateTaskService>.Instance);
+    }
+
+    private sealed class FakeTaskChangePublisher : ITaskChangePublisher
+    {
+        public List<TaskSummary> Upserts { get; } = [];
+
+        public Task PublishUpsertedAsync(TaskSummary task, CancellationToken cancellationToken = default)
+        {
+            Upserts.Add(task);
+            return Task.CompletedTask;
+        }
+
+        public Task PublishRemovedAsync(
+            Guid taskId,
+            Guid audienceAssigneeId,
+            CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 
     private sealed class FakeCurrentUser(Guid? userId, bool isAdmin) : ICurrentUserAccessor

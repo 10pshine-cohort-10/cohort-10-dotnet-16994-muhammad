@@ -14,6 +14,7 @@ public sealed class CreateTaskService(
     IUserDirectory userDirectory,
     ICategoryReadService categoryReadService,
     ITaskRepository taskRepository,
+    ITaskChangePublisher taskChangePublisher,
     ILogger<CreateTaskService> logger) : ICreateTaskService
 {
     public async Task<CreateTaskResult> CreateAsync(
@@ -111,13 +112,7 @@ public sealed class CreateTaskService(
 
         await taskRepository.AddAsync(task, cancellationToken);
 
-        logger.LogInformation(
-            "Task created {TaskId} by {CreatorId} assigned to {AssigneeId}",
-            task.Id,
-            task.CreatorId,
-            task.AssigneeId);
-
-        return new CreateTaskResult(
+        var summary = new TaskSummary(
             task.Id,
             task.Title,
             task.Description,
@@ -129,5 +124,26 @@ public sealed class CreateTaskService(
             task.CreatorId,
             task.CreatedAt,
             task.UpdatedAt);
+
+        await taskChangePublisher.PublishUpsertedAsync(summary, cancellationToken);
+
+        logger.LogInformation(
+            "Task created {TaskId} by {CreatorId} assigned to {AssigneeId}",
+            task.Id,
+            task.CreatorId,
+            task.AssigneeId);
+
+        return new CreateTaskResult(
+            summary.Id,
+            summary.Title,
+            summary.Description,
+            summary.DueDate,
+            summary.Status,
+            summary.Priority,
+            summary.CategoryId,
+            summary.AssigneeId,
+            summary.CreatorId,
+            summary.CreatedAt,
+            summary.UpdatedAt);
     }
 }

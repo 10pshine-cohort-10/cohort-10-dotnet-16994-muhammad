@@ -72,6 +72,7 @@ public class UpdateTaskServiceTests
         var ownerId = Guid.NewGuid();
         var newAssigneeId = Guid.NewGuid();
         var task = CreateTask("Reassign me", ownerId);
+        var publisher = new FakeTaskChangePublisher();
         var service = CreateService(
             adminId,
             isAdmin: true,
@@ -81,7 +82,8 @@ public class UpdateTaskServiceTests
                 new UserProfile(adminId, "Admin", "admin@anjaam.test", RoleNames.Admin),
                 new UserProfile(ownerId, "Owner", "owner@anjaam.test", RoleNames.User),
                 new UserProfile(newAssigneeId, "New", "new@anjaam.test", RoleNames.User)
-            ]);
+            ],
+            publisher);
 
         var result = await service.UpdateAsync(task.Id, new UpdateTaskRequest(
             "Reassigned",
@@ -92,6 +94,31 @@ public class UpdateTaskServiceTests
 
         Assert.Equal(newAssigneeId, result.AssigneeId);
         Assert.Equal("Reassigned", result.Title);
+        Assert.Equal(2, publisher.Events.Count);
+        Assert.Equal("removed", publisher.Events[0].Kind);
+        Assert.Equal(ownerId, publisher.Events[0].Audience);
+        Assert.Equal("upserted", publisher.Events[1].Kind);
+        Assert.Equal(newAssigneeId, publisher.Events[1].Audience);
+    }
+
+    [Fact]
+    public async Task Update_publishes_only_upsert_when_assignee_unchanged()
+    {
+        var userId = Guid.NewGuid();
+        var task = CreateTask("Mine", userId);
+        var publisher = new FakeTaskChangePublisher();
+        var service = CreateService(userId, isAdmin: false, new FakeTaskRepository([task]), publisher: publisher);
+
+        await service.UpdateAsync(task.Id, new UpdateTaskRequest(
+            "Still mine",
+            WorkCategoryId,
+            userId,
+            DomainTaskStatus.InProgress,
+            TaskPriority.High));
+
+        Assert.Single(publisher.Events);
+        Assert.Equal("upserted", publisher.Events[0].Kind);
+        Assert.Equal(userId, publisher.Events[0].Audience);
     }
 
     [Fact]
@@ -168,7 +195,8 @@ public class UpdateTaskServiceTests
         Guid? userId,
         bool isAdmin,
         FakeTaskRepository repository,
-        IReadOnlyList<UserProfile>? knownUsers = null)
+        IReadOnlyList<UserProfile>? knownUsers = null,
+        FakeTaskChangePublisher? publisher = null)
     {
         knownUsers ??= userId is { } id
             ?
@@ -184,7 +212,28 @@ public class UpdateTaskServiceTests
             new FakeDirectory(knownUsers),
             new FakeCategories([WorkCategoryId, PersonalCategoryId]),
             repository,
+            publisher ?? new FakeTaskChangePublisher(),
             NullLogger<UpdateTaskService>.Instance);
+    }
+
+    private sealed class FakeTaskChangePublisher : ITaskChangePublisher
+    {
+        public List<(string Kind, Guid TaskId, Guid? Audience, TaskSummary? Task)> Events { get; } = [];
+
+        public Task PublishUpsertedAsync(TaskSummary task, CancellationToken cancellationToken = default)
+        {
+            Events.Add(("upserted", task.Id, task.AssigneeId, task));
+            return Task.CompletedTask;
+        }
+
+        public Task PublishRemovedAsync(
+            Guid taskId,
+            Guid audienceAssigneeId,
+            CancellationToken cancellationToken = default)
+        {
+            Events.Add(("removed", taskId, audienceAssigneeId, null));
+            return Task.CompletedTask;
+        }
     }
 
     private static TaskItem CreateTask(string title, Guid assigneeId)

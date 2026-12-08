@@ -8,6 +8,7 @@ public sealed class DeleteTaskService(
     ICurrentUserAccessor currentUserAccessor,
     ITaskAccessPolicy taskAccessPolicy,
     ITaskRepository taskRepository,
+    ITaskChangePublisher taskChangePublisher,
     ILogger<DeleteTaskService> logger) : IDeleteTaskService
 {
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
@@ -21,10 +22,13 @@ public sealed class DeleteTaskService(
             throw new NotFoundException();
         }
 
+        var assigneeId = task.AssigneeId;
         task.IsActive = false;
         task.DeletedAt = DateTime.UtcNow;
 
         await taskRepository.SaveChangesAsync(cancellationToken);
+
+        await taskChangePublisher.PublishRemovedAsync(task.Id, assigneeId, cancellationToken);
 
         logger.LogInformation(
             "Task deleted {TaskId} by {ActorId}",

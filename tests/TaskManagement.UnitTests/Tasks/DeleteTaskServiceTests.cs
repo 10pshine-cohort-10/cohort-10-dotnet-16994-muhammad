@@ -18,7 +18,8 @@ public class DeleteTaskServiceTests
         var userId = Guid.NewGuid();
         var task = CreateTask("Mine", userId);
         var repository = new FakeTaskRepository([task]);
-        var service = CreateService(userId, isAdmin: false, repository);
+        var publisher = new FakeTaskChangePublisher();
+        var service = CreateService(userId, isAdmin: false, repository, publisher);
 
         await service.DeleteAsync(task.Id);
 
@@ -26,6 +27,9 @@ public class DeleteTaskServiceTests
         Assert.NotNull(task.DeletedAt);
         Assert.Single(repository.Items);
         Assert.True(repository.SaveChangesCalled);
+        Assert.Single(publisher.Removals);
+        Assert.Equal(task.Id, publisher.Removals[0].TaskId);
+        Assert.Equal(userId, publisher.Removals[0].Audience);
     }
 
     [Fact]
@@ -76,14 +80,33 @@ public class DeleteTaskServiceTests
     private static DeleteTaskService CreateService(
         Guid? userId,
         bool isAdmin,
-        FakeTaskRepository repository)
+        FakeTaskRepository repository,
+        FakeTaskChangePublisher? publisher = null)
     {
         var accessor = new FakeCurrentUser(userId, isAdmin);
         return new DeleteTaskService(
             accessor,
             new TaskAccessPolicy(accessor),
             repository,
+            publisher ?? new FakeTaskChangePublisher(),
             NullLogger<DeleteTaskService>.Instance);
+    }
+
+    private sealed class FakeTaskChangePublisher : ITaskChangePublisher
+    {
+        public List<(Guid TaskId, Guid Audience)> Removals { get; } = [];
+
+        public Task PublishUpsertedAsync(TaskSummary task, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public Task PublishRemovedAsync(
+            Guid taskId,
+            Guid audienceAssigneeId,
+            CancellationToken cancellationToken = default)
+        {
+            Removals.Add((taskId, audienceAssigneeId));
+            return Task.CompletedTask;
+        }
     }
 
     private static TaskItem CreateTask(string title, Guid assigneeId)

@@ -14,6 +14,7 @@ public sealed class ImportTasksService(
     ICategoryReadService categoryReadService,
     IUserDirectory userDirectory,
     ITaskRepository taskRepository,
+    ITaskChangePublisher taskChangePublisher,
     ILogger<ImportTasksService> logger) : IImportTasksService
 {
     public async Task<ImportTasksResult> ImportAsync(
@@ -233,6 +234,24 @@ public sealed class ImportTasksService(
         }
 
         await taskRepository.AddRangeAsync(pending, cancellationToken);
+
+        foreach (var task in pending)
+        {
+            await taskChangePublisher.PublishUpsertedAsync(
+                new TaskSummary(
+                    task.Id,
+                    task.Title,
+                    task.Description,
+                    task.DueDate,
+                    task.Status,
+                    task.Priority,
+                    task.CategoryId,
+                    task.AssigneeId,
+                    task.CreatorId,
+                    task.CreatedAt,
+                    task.UpdatedAt),
+                cancellationToken);
+        }
 
         logger.LogInformation(
             "Task CSV import succeeded for {UserId}: imported {ImportedCount} task(s)",

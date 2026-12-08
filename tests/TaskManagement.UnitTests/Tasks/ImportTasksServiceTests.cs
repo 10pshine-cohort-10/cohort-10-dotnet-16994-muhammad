@@ -211,7 +211,20 @@ public class ImportTasksServiceTests
             ]),
             new FakeDirectory(profiles, accounts),
             repository,
+            new FakeTaskChangePublisher(),
             NullLogger<ImportTasksService>.Instance);
+    }
+
+    private sealed class FakeTaskChangePublisher : ITaskChangePublisher
+    {
+        public Task PublishUpsertedAsync(TaskSummary task, CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
+
+        public Task PublishRemovedAsync(
+            Guid taskId,
+            Guid audienceAssigneeId,
+            CancellationToken cancellationToken = default) =>
+            Task.CompletedTask;
     }
 
     private static MemoryStream ToStream(string csv) =>

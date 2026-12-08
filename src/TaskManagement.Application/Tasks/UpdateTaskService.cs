@@ -11,6 +11,7 @@ public sealed class UpdateTaskService(
     IUserDirectory userDirectory,
     ICategoryReadService categoryReadService,
     ITaskRepository taskRepository,
+    ITaskChangePublisher taskChangePublisher,
     ILogger<UpdateTaskService> logger) : IUpdateTaskService
 {
     public async Task<TaskSummary> UpdateAsync(
@@ -81,7 +82,8 @@ public sealed class UpdateTaskService(
             });
         }
 
-        var assigneeChanged = request.AssigneeId != task.AssigneeId;
+        var previousAssigneeId = task.AssigneeId;
+        var assigneeChanged = request.AssigneeId != previousAssigneeId;
         if (assigneeChanged)
         {
             if (!currentUserAccessor.IsInRole(RoleNames.Admin))
@@ -115,13 +117,7 @@ public sealed class UpdateTaskService(
 
         await taskRepository.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation(
-            "Task updated {TaskId} by {ActorId} assigned to {AssigneeId}",
-            task.Id,
-            actorId,
-            task.AssigneeId);
-
-        return new TaskSummary(
+        var summary = new TaskSummary(
             task.Id,
             task.Title,
             task.Description,
@@ -133,5 +129,23 @@ public sealed class UpdateTaskService(
             task.CreatorId,
             task.CreatedAt,
             task.UpdatedAt);
+
+        if (assigneeChanged)
+        {
+            await taskChangePublisher.PublishRemovedAsync(
+                task.Id,
+                previousAssigneeId,
+                cancellationToken);
+        }
+
+        await taskChangePublisher.PublishUpsertedAsync(summary, cancellationToken);
+
+        logger.LogInformation(
+            "Task updated {TaskId} by {ActorId} assigned to {AssigneeId}",
+            task.Id,
+            actorId,
+            task.AssigneeId);
+
+        return summary;
     }
 }
