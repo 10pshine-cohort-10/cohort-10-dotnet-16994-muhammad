@@ -14,7 +14,8 @@ public sealed class TasksController(
     IUpdateTaskService updateTaskService,
     IDeleteTaskService deleteTaskService,
     ICountTasksService countTasksService,
-    IExportTasksService exportTasksService) : ControllerBase
+    IExportTasksService exportTasksService,
+    IImportTasksService importTasksService) : ControllerBase
 {
     [HttpGet]
     [ProducesResponseType(typeof(TaskListResult), StatusCodes.Status200OK)]
@@ -64,6 +65,31 @@ public sealed class TasksController(
     {
         var result = await createTaskService.CreateAsync(request, cancellationToken);
         return Created($"/api/tasks/{result.Id}", result);
+    }
+
+    [HttpPost("import")]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType(typeof(ImportTasksResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<ImportTasksResult>> Import(
+        IFormFile? file,
+        CancellationToken cancellationToken = default)
+    {
+        if (file is null || file.Length == 0)
+        {
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
+            {
+                ["File"] = ["CSV file is required."]
+            })
+            {
+                Status = StatusCodes.Status400BadRequest,
+                Title = "Bad Request"
+            });
+        }
+
+        await using var stream = file.OpenReadStream();
+        var result = await importTasksService.ImportAsync(stream, cancellationToken);
+        return Ok(result);
     }
 
     [HttpPut("{id:guid}")]

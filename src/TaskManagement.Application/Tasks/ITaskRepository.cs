@@ -6,6 +6,8 @@ public interface ITaskRepository
 {
     Task AddAsync(TaskItem task, CancellationToken cancellationToken = default);
 
+    Task AddRangeAsync(IReadOnlyList<TaskItem> tasks, CancellationToken cancellationToken = default);
+
     Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     Task<TaskItem?> GetTrackedByIdAsync(Guid id, CancellationToken cancellationToken = default);

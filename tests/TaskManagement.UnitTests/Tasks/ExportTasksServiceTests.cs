@@ -248,6 +248,14 @@ public class ExportTasksServiceTests
             return Task.CompletedTask;
         }
 
+        public Task AddRangeAsync(
+            IReadOnlyList<TaskItem> tasks,
+            CancellationToken cancellationToken = default)
+        {
+            _items.AddRange(tasks);
+            return Task.CompletedTask;
+        }
+
         public Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(_items.FirstOrDefault(task => task.Id == id && task.IsActive));
 

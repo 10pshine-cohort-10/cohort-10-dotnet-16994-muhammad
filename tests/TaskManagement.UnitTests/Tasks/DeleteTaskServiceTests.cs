@@ -126,6 +126,14 @@ public class DeleteTaskServiceTests
             return Task.CompletedTask;
         }
 
+        public Task AddRangeAsync(
+            IReadOnlyList<TaskItem> tasks,
+            CancellationToken cancellationToken = default)
+        {
+            Items.AddRange(tasks);
+            return Task.CompletedTask;
+        }
+
         public Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
             Task.FromResult(Items.FirstOrDefault(task => task.Id == id && task.IsActive));
 

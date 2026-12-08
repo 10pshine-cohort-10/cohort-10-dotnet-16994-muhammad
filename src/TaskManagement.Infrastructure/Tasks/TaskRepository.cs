@@ -14,6 +14,14 @@ public sealed class TaskRepository(AppDbContext dbContext) : ITaskRepository
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task AddRangeAsync(
+        IReadOnlyList<TaskItem> tasks,
+        CancellationToken cancellationToken = default)
+    {
+        dbContext.Tasks.AddRange(tasks);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<TaskItem?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         return await dbContext.Tasks.AsNoTracking()
