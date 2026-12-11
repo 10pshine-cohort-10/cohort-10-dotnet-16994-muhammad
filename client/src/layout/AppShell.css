@@ -1,0 +1,112 @@
+.app-shell {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: start;
+  background: var(--anjaam-cream);
+  color: var(--anjaam-forest);
+}
+
+.app-shell__sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.25rem 1.15rem 1.5rem;
+  background: color-mix(in srgb, var(--anjaam-stone) 55%, var(--anjaam-cream));
+  border-bottom: 1px solid var(--anjaam-stone);
+}
+
+.app-shell__brand {
+  padding: 0.25rem 0.35rem 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--anjaam-stone) 80%, transparent);
+}
+
+.app-shell__brand .brand-lockup {
+  align-items: flex-start;
+}
+
+.app-shell__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.app-shell__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  border-radius: var(--anjaam-radius-control);
+  color: color-mix(in srgb, var(--anjaam-forest) 70%, transparent);
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.app-shell__link:hover {
+  background: color-mix(in srgb, var(--anjaam-cream) 70%, transparent);
+  color: var(--anjaam-forest);
+}
+
+.app-shell__link--active {
+  color: var(--anjaam-terracotta);
+  background: color-mix(in srgb, var(--anjaam-cream) 85%, transparent);
+}
+
+.app-shell__link-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  flex-shrink: 0;
+}
+
+.app-shell__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.25rem 1.15rem 1.75rem;
+}
+
+.app-shell__header {
+  margin-bottom: 1rem;
+}
+
+.app-shell__greeting {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--anjaam-forest);
+}
+
+.app-shell__content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1.5rem;
+  border: 1px solid var(--anjaam-stone);
+  border-radius: var(--anjaam-radius-surface);
+  background: var(--anjaam-surface);
+}
+
+@media (min-width: 900px) {
+  .app-shell {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    align-content: stretch;
+    min-height: 100svh;
+  }
+
+  .app-shell__sidebar {
+    min-height: 100svh;
+    border-bottom: none;
+    border-right: 1px solid var(--anjaam-stone);
+    padding: 1.5rem 1.1rem;
+  }
+
+  .app-shell__main {
+    padding: 1.75rem 1.75rem 2rem;
+  }
+
+  .app-shell__content {
+    padding: 2rem;
+  }
+}

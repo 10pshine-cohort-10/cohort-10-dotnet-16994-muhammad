@@ -1,0 +1,261 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+/*
+  Anjaam UI tokens
+  Breakpoints (documented contract):
+  - narrow stack: max-width 480px
+  - content grids: min-width 720px
+  - shell / auth split: min-width 900px
+  - task filter dense grid: min-width 960px
+*/
+
+:root {
+  --anjaam-forest: #1e2d26;
+  --anjaam-terracotta: #c65a3a;
+  --anjaam-cream: #f7f5ee;
+  --anjaam-sage: #8a9a7b;
+  --anjaam-stone: #d3cec6;
+
+  /* Legacy aliases used during theme migration */
+  --anjaam-green: var(--anjaam-forest);
+  --anjaam-orange: var(--anjaam-terracotta);
+
+  --anjaam-surface: color-mix(in srgb, #ffffff 72%, var(--anjaam-cream));
+  --anjaam-surface-strong: color-mix(in srgb, #ffffff 88%, var(--anjaam-cream));
+  --anjaam-input-bg: color-mix(in srgb, #ffffff 92%, var(--anjaam-cream));
+  --anjaam-text-muted: color-mix(in srgb, var(--anjaam-forest) 68%, transparent);
+  --anjaam-text-soft: color-mix(in srgb, var(--anjaam-forest) 78%, transparent);
+
+  --anjaam-error-text: #8a3424;
+  --anjaam-error-border: color-mix(in srgb, var(--anjaam-terracotta) 45%, var(--anjaam-stone));
+  --anjaam-error-bg: color-mix(in srgb, var(--anjaam-terracotta) 10%, var(--anjaam-cream));
+  --anjaam-success-text: color-mix(in srgb, var(--anjaam-forest) 85%, var(--anjaam-sage));
+  --anjaam-success-border: color-mix(in srgb, var(--anjaam-sage) 55%, var(--anjaam-stone));
+  --anjaam-success-bg: color-mix(in srgb, var(--anjaam-sage) 12%, var(--anjaam-cream));
+
+  --anjaam-radius-control: 8px;
+  --anjaam-radius-panel: 10px;
+  --anjaam-radius-surface: 16px;
+
+  --anjaam-focus-ring: 2px solid var(--anjaam-terracotta);
+  --anjaam-focus-offset: 2px;
+  --anjaam-control-min-height: 2.55rem;
+
+  color: var(--anjaam-forest);
+  background: var(--anjaam-cream);
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100svh;
+}
+
+#root {
+  min-height: 100svh;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.anjaam-eyebrow {
+  margin: 0 0 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--anjaam-sage);
+}
+
+.anjaam-lede {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--anjaam-text-soft);
+}
+
+.anjaam-status {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--anjaam-text-muted);
+}
+
+.anjaam-status--error {
+  color: var(--anjaam-error-text);
+}
+
+.anjaam-alert {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-radius: var(--anjaam-radius-control);
+  border: 1px solid var(--anjaam-stone);
+  background: var(--anjaam-surface);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.anjaam-alert--error {
+  border-color: var(--anjaam-error-border);
+  background: var(--anjaam-error-bg);
+  color: var(--anjaam-error-text);
+}
+
+.anjaam-alert--success {
+  border-color: var(--anjaam-success-border);
+  background: var(--anjaam-success-bg);
+  color: var(--anjaam-success-text);
+}
+
+.anjaam-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--anjaam-control-min-height);
+  margin: 0;
+  padding: 0.55rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--anjaam-radius-control);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--anjaam-forest);
+}
+
+.anjaam-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.anjaam-btn:focus-visible {
+  outline: var(--anjaam-focus-ring);
+  outline-offset: 3px;
+}
+
+.anjaam-btn--primary {
+  border-color: var(--anjaam-forest);
+  background: var(--anjaam-forest);
+  color: var(--anjaam-cream);
+  box-shadow: inset 0 -2px 0 var(--anjaam-terracotta);
+}
+
+.anjaam-btn--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.anjaam-btn--secondary {
+  border-color: var(--anjaam-stone);
+  background: var(--anjaam-surface-strong);
+  color: var(--anjaam-forest);
+  box-shadow: none;
+}
+
+.anjaam-btn--secondary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--anjaam-forest) 35%, var(--anjaam-stone));
+}
+
+.anjaam-btn--ghost {
+  border-color: var(--anjaam-stone);
+  background: transparent;
+  color: var(--anjaam-forest);
+  box-shadow: none;
+}
+
+.anjaam-btn--ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--anjaam-stone) 35%, transparent);
+}
+
+.anjaam-btn--danger {
+  border: 1.5px solid var(--anjaam-terracotta);
+  background: transparent;
+  color: var(--anjaam-terracotta);
+  box-shadow: none;
+}
+
+.anjaam-btn--danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--anjaam-terracotta) 10%, transparent);
+}
+
+.anjaam-btn--danger-solid {
+  border-color: var(--anjaam-terracotta);
+  background: var(--anjaam-terracotta);
+  color: var(--anjaam-cream);
+  box-shadow: none;
+}
+
+.anjaam-btn--danger-solid:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.anjaam-btn--block {
+  width: 100%;
+}
+
+.anjaam-field input,
+.anjaam-field select,
+.anjaam-field textarea,
+.anjaam-input {
+  width: 100%;
+  margin: 0;
+  min-height: var(--anjaam-control-min-height);
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--anjaam-stone);
+  border-radius: var(--anjaam-radius-control);
+  background: var(--anjaam-input-bg);
+  color: var(--anjaam-forest);
+  font: inherit;
+  font-size: 0.98rem;
+}
+
+.anjaam-field textarea,
+.anjaam-input--textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.anjaam-field input:focus-visible,
+.anjaam-field select:focus-visible,
+.anjaam-field textarea:focus-visible,
+.anjaam-input:focus-visible {
+  outline: var(--anjaam-focus-ring);
+  outline-offset: var(--anjaam-focus-offset);
+}
+
+.anjaam-field input::placeholder,
+.anjaam-input::placeholder {
+  color: color-mix(in srgb, var(--anjaam-forest) 40%, transparent);
+}
+
+.anjaam-link {
+  color: var(--anjaam-terracotta);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.anjaam-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

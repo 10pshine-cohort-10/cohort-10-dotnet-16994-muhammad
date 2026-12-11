@@ -1,0 +1,38 @@
+# Build output
+bin/
+obj/
+[Bb]uild/
+[Ll]og/
+[Ll]ogs/
+*.log
+
+# Dependencies and client build
+node_modules/
+dist/
+dist-ssr/
+
+# .NET / IDE
+.vs/
+*.user
+*.userosscache
+*.suo
+*.swp
+TestResults/
+*.DotSettings.user
+
+# Environment and local overrides
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local agent rules and Cursor project files
+.cursor/
+
+# SonarQube / SonarScanner working directories
+.sonarqube/
+.scannerwork/
