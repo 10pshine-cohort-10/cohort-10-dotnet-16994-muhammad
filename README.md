@@ -54,6 +54,8 @@ dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,
 dotnet user-secrets set "Seed:AdminPassword" "YOUR_ADMIN_PASSWORD" --project src/TaskManagement.Api
 dotnet user-secrets set "Jwt:Key" "YOUR_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS" --project src/TaskManagement.Api
 ```
+- Replace `YOUR_LOCAL_PASSWORD` with the same value you set for `MSSQL_SA_PASSWORD` in `.env`.
+- `Seed:AdminPassword` must be at least 8 characters with uppercase, lowercase, a digit, and a symbol (if unset, admin seeding is skipped with a warning).
 
 ### 2. Run Backend & Frontend
 ```powershell
