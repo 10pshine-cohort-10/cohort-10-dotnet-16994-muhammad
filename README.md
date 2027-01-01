@@ -1,125 +1,93 @@
-# Task Management Tool
+# Anjaam — Task Management Tool
 
-Cohort 10 — .NET Fullstack (.NET+ReactJS) assignment for Muhammad Bilal.
+**10Pearls Shine — Cohort 10 (.NET Fullstack: ASP.NET Core + React.js)**  
+**Author:** Muhammad Bilal · FAST-NUCES Karachi
 
-Product name in the app: **Anjaam**.
+Full-stack task management web application built with **ASP.NET Core (.NET 10)**, **Entity Framework Core**, **SQL Server**, and **React.js (Vite)**.
 
-## Prerequisites
+---
 
-- Docker Desktop (for local SQL Server)
-- .NET 10 SDK
-- Node.js with npm
-- Git
+## Tech Stack
 
-SQL Server credentials and JWT keys stay on your machine. They are not committed.
+- **Backend:** ASP.NET Core (.NET 10), Clean Architecture, EF Core, SQL Server, ASP.NET Core Identity, JWT
+- **Frontend:** React 19, React Router, Vite, `@microsoft/signalr`
+- **Logging & Errors:** Serilog (with sensitive-data redaction), Global `IExceptionHandler` (`ProblemDetails`)
+- **Real-Time & Data:** SignalR (`/hubs/tasks`), CSV Export & Import
+- **Testing & Quality:** xUnit (84 unit + 42 integration tests), Playwright E2E, SonarCloud & SonarScanner (`SonarQube.Analysis.xml`)
 
-## Local run
+---
 
-### 1. Create a local `.env` for Compose
+## Key Features
 
+- **Auth & Roles:** User registration, JWT login, profile endpoint, and role-based access (`Admin` sees all tasks/counts & users; `User` manages own tasks).
+- **Task Management:** Full CRUD, user assignment, priorities, categories, due dates, search, filtering, and pagination.
+- **Real-Time Updates:** Live task sync across clients via SignalR (`/hubs/tasks`).
+- **CSV Export / Import:** Export filtered tasks and bulk-import tasks from CSV.
+- **Logging & Error Handling:** Serilog request/error logging and centralized `ProblemDetails` exception handling.
+
+---
+
+## Application Screens
+
+| Sign Up / Log In | Dashboard |
+| :---: | :---: |
+| ![Sign Up and Log In](docs/anjaam-auth-mockup-serif-theme.jpg) | ![Dashboard](docs/anjaam-dashboard-mockup.jpg) |
+| **Task List** | **Task Detail** |
+| ![Task List](docs/anjaam-task-list-mockup.jpg) | ![Task Detail](docs/anjaam-task-detail-mockup.jpg) |
+| **New / Edit Task** | **User Profile** |
+| ![New and Edit Task](docs/anjaam-task-form-mockup.jpg) | ![User Profile](docs/anjaam-profile-mockup.jpg) |
+
+---
+
+## Quick Start
+
+### Prerequisites
+- .NET 10 SDK, Node.js, Docker Desktop
+
+### 1. Database & Secrets
 ```powershell
-copy .env.example .env
-```
-
-Edit `.env` and set a strong `MSSQL_SA_PASSWORD` (upper, lower, digit, and symbol).
-
-### 2. Start SQL Server
-
-SQL is bound to localhost only (`127.0.0.1:1433`).
-
-```powershell
+copy .env.example .env   # set MSSQL_SA_PASSWORD
 docker compose up -d
-```
 
-### 3. Set the API connection string (User Secrets)
-
-```powershell
 dotnet user-secrets init --project src/TaskManagement.Api
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost,1433;Database=Anjaam;User Id=sa;Password=YOUR_LOCAL_PASSWORD;TrustServerCertificate=True;Encrypt=False" --project src/TaskManagement.Api
 dotnet user-secrets set "Seed:AdminPassword" "YOUR_ADMIN_PASSWORD" --project src/TaskManagement.Api
 dotnet user-secrets set "Jwt:Key" "YOUR_LONG_RANDOM_SECRET_AT_LEAST_32_CHARS" --project src/TaskManagement.Api
 ```
+- Replace `YOUR_LOCAL_PASSWORD` with the same value you set for `MSSQL_SA_PASSWORD` in `.env`.
+- `Seed:AdminPassword` must be at least 8 characters with uppercase, lowercase, a digit, and a symbol (if unset, admin seeding is skipped with a warning).
 
-Use the same SQL password you put in `.env`. `Seed:AdminPassword` must meet the app rules (8+ characters, upper, lower, digit, symbol). It seeds Local Admin at `admin@anjaam.test`. `Jwt:Key` signs 60-minute Anjaam access tokens (issuer/audience `Anjaam`). Do not commit real passwords or JWT keys.
-
-### 4. Build the .NET solution
-
+### 2. Run Backend & Frontend
 ```powershell
-dotnet build TaskManagement.slnx
-```
-
-Starting the API applies migrations and seeds categories plus the local admin when `Seed:AdminPassword` is set.
-
-### 5. Start the API
-
-```powershell
+# Terminal 1 — API (http://localhost:5083, Swagger at /swagger)
 dotnet run --project src/TaskManagement.Api
-```
 
-Default URL: `http://localhost:5083`.
-
-- Liveness (no SQL): `GET /health/live`
-- Readiness (checks SQL): `GET /health/ready`
-- Swagger UI (Development only): `http://localhost:5083/swagger`
-- CORS allows the Vite origin `http://localhost:5173`
-- SignalR hub: `/hubs/tasks`
-- Serilog writes request and error logs to the console. Passwords and tokens are not logged.
-
-### 6. Start the React client
-
-```powershell
+# Terminal 2 — React Client (http://localhost:5173)
 cd client
 copy .env.example .env
 npm install
 npm run dev
 ```
+- **Local Admin:** `admin@anjaam.test` (password from `Seed:AdminPassword`)
+- **Standard User:** Register at `/signup`
 
-`client/.env` sets `VITE_API_BASE_URL` (default `http://localhost:5083`). Vite defaults to `http://localhost:5173`.
+---
 
-### 7. Sign in
-
-Open `http://localhost:5173`.
-
-- Local Admin: email `admin@anjaam.test`, password = the value you set in `Seed:AdminPassword`.
-- Signup creates a **User** only (not Admin). After signup, sign in to open the shell; the dashboard is the home page.
-- The access token is stored in `sessionStorage` under `anjaam.accessToken` and cleared on logout or when the browser session ends.
-
-## Tests
-
-Unit and integration tests do **not** require Docker or SQL Server. Integration tests use an in-memory SQLite database.
-
-Stop any running `TaskManagement.Api` process before building or testing on Windows, or MSBuild may fail copying locked DLLs.
-
-From the repository root:
+## Testing
 
 ```powershell
+# .NET Unit (84) + Integration (42) tests (uses in-memory SQLite, no Docker required)
 dotnet test TaskManagement.slnx
-```
 
-Run one project:
-
-```powershell
-dotnet test tests/TaskManagement.UnitTests/TaskManagement.UnitTests.csproj
-dotnet test tests/TaskManagement.IntegrationTests/TaskManagement.IntegrationTests.csproj
-```
-
-There is no separate frontend unit-test suite; use `npm run build` in `client` to verify the client compiles.
-
-Client end-to-end tests use Playwright (Chromium, Firefox, WebKit). With the API on `http://localhost:5083` and Vite on `http://localhost:5173`:
-
-```powershell
+# Frontend lint & build
 cd client
-npm run test:e2e
+npm run lint
+npm run build
 ```
 
-First-time browser install: `npx playwright install`. Optional env: `PLAYWRIGHT_BASE_URL`, `PLAYWRIGHT_API_BASE_URL`.
+---
 
-## SonarQube
+## SonarQube / SonarCloud
 
-Scanner config for C# and JavaScript is in `SonarQube.Analysis.xml`. Status and how to run a live scan: [docs/sonar-status.md](docs/sonar-status.md).
-
-```powershell
-.\scripts\run-sonar.ps1
-```
-
-A live scan needs `SONAR_HOST_URL` and `SONAR_TOKEN`. Without them the script exits 0 and reports that the scan is blocked. A missing SonarQube server does not block building or testing the app.
+- **Live Dashboard:** [SonarCloud — cohort-10-dotnet-16994-muhammad](https://sonarcloud.io/project/overview?id=MuhammadBilal64_cohort-10-dotnet-16994-muhammad)
+- **Config:** [SonarQube.Analysis.xml](SonarQube.Analysis.xml) · [scripts/run-sonar.ps1](scripts/run-sonar.ps1)
